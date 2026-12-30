@@ -28,9 +28,9 @@
   <div class="flex flex-col lg:flex-row w-full h-full min-h-screen">
 
     <!-- ==========================================
-         PANEL KIRI: KAMERA PENGAWAS SISTEM
+         PANEL KIRI: KAMERA PENGAWAS SISTEM (HIDDEN DI AWAL)
          ========================================== -->
-    <aside class="no-print w-full lg:w-[34%] xl:w-[30%] bg-slate-900 text-white p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 shrink-0">
+    <aside id="panel-pengawas" class="no-print hidden w-full lg:w-[34%] xl:w-[30%] bg-slate-900 text-white p-5 flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 shrink-0">
       <div class="space-y-4">
         <!-- Header Pengawas -->
         <div class="flex items-center justify-between">
@@ -352,6 +352,7 @@
       const btnRaport = document.getElementById('tab-raport');
 
       if (tab === 'raport') {
+        matikanKamera();
         secTes.classList.add('hidden');
         secRaport.classList.remove('hidden');
         btnRaport.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
@@ -362,6 +363,12 @@
         secTes.classList.remove('hidden');
         btnTes.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
         btnRaport.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+        if (sedangUjian) {
+          const panelPengawas = document.getElementById('panel-pengawas');
+          panelPengawas.classList.remove('hidden');
+          panelPengawas.classList.add('flex');
+          aktifkanKamera();
+        }
       }
     }
 
@@ -448,6 +455,7 @@
     // ==========================================
     // 3. SISTEM KAMERA & LOG PENGAWAS
     // ==========================================
+    const panelPengawas = document.getElementById('panel-pengawas');
     const videoEl = document.getElementById('proctor-video');
     const placeholderEl = document.getElementById('cam-placeholder');
     const badgeCam = document.getElementById('badge-cam');
@@ -535,7 +543,7 @@
       });
 
       setInterval(async () => {
-        if (!faceMesh || sedangMendeteksi || videoEl.readyState < 2) return;
+        if (!faceMesh || sedangMendeteksi || videoEl.readyState < 2 || !sedangUjian) return;
         sedangMendeteksi = true;
         try {
           await faceMesh.send({ image: videoEl });
@@ -566,7 +574,15 @@
       }
     }
 
-    aktifkanKamera();
+    function matikanKamera() {
+      panelPengawas.classList.add('hidden');
+      panelPengawas.classList.remove('flex');
+      if (videoEl.srcObject) {
+        videoEl.srcObject.getTracks().forEach(track => track.stop());
+        videoEl.srcObject = null;
+      }
+    }
+
     document.getElementById('btn-toggle-cam').addEventListener('click', aktifkanKamera);
 
     // ==========================================
@@ -654,10 +670,14 @@
     });
 
     // ==========================================
-    // 7. TAMPILKAN DAFTAR SOAL
+    // 7. TAMPILKAN DAFTAR SOAL & MUNCULKAN KAMERA
     // ==========================================
     function tampilkanSoal() {
       sedangUjian = true;
+      panelPengawas.classList.remove('hidden');
+      panelPengawas.classList.add('flex');
+      aktifkanKamera();
+
       statusSesiEl.textContent = 'Ujian';
       statusSesiEl.className = 'text-[11px] font-bold text-amber-300 mt-0.5';
       tambahLog(`Tes dimulai oleh ${dataPeserta.nama} (${dataPeserta.modul}).`, 'text-indigo-300');
@@ -724,6 +744,7 @@
       }
 
       sedangUjian = false;
+      matikanKamera();
       statusSesiEl.textContent = 'Selesai';
       statusSesiEl.className = 'text-[11px] font-bold text-emerald-400 mt-0.5';
       tambahLog(`Tes selesai. Skor: ${skor} (${status}). Total pelanggaran: ${jumlahPelanggaran}x`, 'text-emerald-400');
