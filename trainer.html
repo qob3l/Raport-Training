@@ -109,7 +109,7 @@
         <!-- =====================================
              TAB 1: HASIL TRAINING & PENILAIAN
              ===================================== -->
-        <section id="tab-rekap" class="no-print" style="display: flex; flex-direction: column; gap: 20px;">
+        <section id="tab-rekap" class="no-print flex flex-col gap-5">
           <div class="jai-kpi-strip">
             <div class="jai-kpi-cell">
               <p class="jai-kpi-label">Peserta Unik</p>
@@ -188,6 +188,7 @@
                       </select>
                     </div>
                   </div>
+                  <button type="button" id="btn-isi-sa" class="jai-btn jai-btn-outline">Isi Penilaian SA</button>
                   <button type="button" id="btn-print-raport" class="jai-btn jai-btn-mod" disabled>
                     <span>Cetak / PDF</span>
                   </button>
@@ -259,23 +260,13 @@
               <ul id="r-catatan-list" style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-primary);"></ul>
             </div>
 
-            <div class="jai-raport-sign avoid-break">
-              <div>
-                <p style="margin: 0 0 8px 0; color: var(--ink-secondary);">Dept. Training &amp; Development,</p>
-                <div class="jai-sign-slot">
-                  <img id="r-ttd-trainer-img" alt="TTD Trainer" class="hidden" style="max-height: 80px; max-width: 200px; object-fit: contain;" />
-                  <span id="r-ttd-trainer-placeholder" style="font-size: 11px; color: var(--ink-secondary); font-style: italic;">(Belum ada TTD digital)</span>
-                </div>
-                <p id="r-ttd-trainer-nama" class="jai-sign-name">Trainer / Admin HRD</p>
-              </div>
-            </div>
           </div>
         </section>
 
         <!-- =====================================
              TAB 3: BANK SOAL
              ===================================== -->
-        <section id="tab-soal" class="hidden no-print" style="display: flex; flex-direction: column; gap: 20px;">
+        <section id="tab-soal" class="hidden no-print flex flex-col gap-5">
           <div class="jai-filter-bar">
             <div>
               <label for="soal-area" class="jai-label-meta">Area Kerja</label>

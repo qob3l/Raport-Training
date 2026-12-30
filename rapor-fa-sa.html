@@ -11,13 +11,13 @@
     :root {
       --bg-desk: #e5e7eb;
       --ink: #000000;
-      --hdr-fill: #e7e4dc;
+      --hdr-fill: #ddd9c3;
     }
 
     html, body {
       margin: 0;
       padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Calibri, Carlito, Arial, sans-serif;
       background: var(--bg-desk);
       color: var(--ink);
     }
@@ -104,6 +104,7 @@
       width: 148mm;
       height: 210mm;
       padding: 5mm;
+      position: relative;
       background: #ffffff;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
       display: flex;
@@ -140,7 +141,7 @@
 
     .cell-input {
       width: 100%; height: 100%; border: none; background: transparent;
-      font-family: Arial, Helvetica, sans-serif; font-size: inherit; font-weight: 700;
+      font-family: inherit; font-size: inherit; font-weight: 700;
       color: #000; text-align: inherit; padding: 0 0.3mm; margin: 0; outline: none; display: block;
     }
     .cell-input.left { text-align: left; }
@@ -212,6 +213,8 @@
     .toast { position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 8px; font-family: system-ui, Arial, sans-serif; font-size: 12px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
     .toast.show { opacity: 1; }
 
+    .a5-sheet::before { content: ''; position: absolute; inset: 3.5mm; border: 1pt solid #000; pointer-events: none; }
+
     @page { size: A5 portrait; margin: 0; }
     @media print {
       html, body { background: #fff !important; width: 148mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -221,44 +224,68 @@
       .a5-sheet { width: 148mm !important; height: 209.5mm !important; padding: 5mm !important; margin: 0 !important; box-shadow: none !important; border: none !important; page-break-after: avoid !important; break-after: avoid !important; }
       .std-highlight, .std-highlight-bad, .toggle-cell.active-deduct, .row-has-err td:not(.vert-cell):not(.total-c-cell) { background: transparent !important; box-shadow: none !important; }
       .sig-placeholder { display: none !important; }
-      .hdr-bg, .tbl-a .avg-row td { background: #e7e4dc !important; }
+      .hdr-bg, .tbl-a .avg-row td { background: #ddd9c3 !important; }
       .grade-item.circled { border: 1pt solid #000 !important; }
+    }
+
+    @media screen {
+      body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 100vh; background: #e6e1d5; }
+      .workspace { grid-column: 1; grid-row: 1; justify-content: safe center; align-items: flex-start; padding: 28px 20px; }
+      .a5-sheet { box-shadow: 0 1px 0 #b9b19d, 0 0 0 1px #cfc8b6; }
+      .panel { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 22px; background: #fbfaf6; border-left: 1px solid #cfc8b6; color: #1c1b18; font: 13px/1.5 'Plus Jakarta Sans', 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 6px; }
+      .panel > * { flex-shrink: 0; }
+      .panel h1 { margin: 14px 0 0; font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; }
+      .panel label { margin-top: 8px; font-weight: 600; }
+      .panel .tb-input, .panel .tb-select { width: 100%; min-width: 0; padding: 9px 10px; font: inherit; color: inherit; background: #fff; border: 1px solid #b9b19d; border-radius: 4px; }
+      .p-note { margin: 0; color: #645f52; font-size: 12px; }
+      .panel .tb-badge { padding: 0; background: none; color: #92400e; font-size: 12px; }
+      .panel .tb-badge.online { background: none; color: #1f6b47; }
+      .p-score { margin: 16px 0 6px; padding: 14px 0; border-block: 2px solid #16233b; display: grid; }
+      .p-score strong { font-size: 56px; line-height: 1.05; font-variant-numeric: tabular-nums; color: #16233b; }
+      .p-score em { font-style: normal; font-weight: 700; }
+      .panel .tb-btn.primary { margin-top: 12px; padding: 12px; font: 700 14px 'Plus Jakarta Sans', 'Segoe UI', sans-serif; background: #16233b; border-color: #16233b; color: #fff; border-radius: 4px; }
+      .p-back, .p-link { color: #16233b; font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; align-self: flex-start; }
+      .p-link.danger { color: #9f1d1d; }
+      .p-tools { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 14px; }
+      .panel :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+    }
+    @media screen and (max-width: 820px) {
+      body { display: block; }
+      .panel { position: static; height: auto; border-left: 0; }
+      .workspace { justify-content: flex-start; }
     }
   </style>
 </head>
 <body>
-  <header class="toolbar no-print">
-    <div class="toolbar-inner">
-      <div class="tb-group">
-        <div class="tb-title">
-          Rapor Evaluasi SA — A5
-          <span id="db-status-badge" class="tb-badge offline">Mode Manual</span>
-        </div>
-        <input type="text" id="input-cari-nik" class="tb-input" list="list-nik-peserta" placeholder="Ketik NIK (000369)..." autocomplete="off" />
-        <datalist id="list-nik-peserta"></datalist>
-        <select id="select-karyawan" class="tb-select">
-          <option value="">-- Pilih Karyawan --</option>
-        </select>
-        <button type="button" id="btn-refresh-db" class="tb-btn" style="display:none;">Muat Ulang</button>
-      </div>
-      <div class="tb-group">
-        <button type="button" id="btn-zoom" class="tb-btn">Zoom: 125%</button>
-        <button type="button" id="btn-demo" class="tb-btn">Isi Contoh</button>
-        <button type="button" id="btn-reset" class="tb-btn danger">Reset</button>
-        <button type="button" id="btn-print" class="tb-btn primary">Cetak / PDF (A5)</button>
-      </div>
+  <aside class="panel no-print">
+    <a class="p-back" href="trainer.html">Kembali ke panel trainer</a>
+    <h1>Penilaian Sub Assy</h1>
+    <p class="p-note">Status database: <span id="db-status-badge" class="tb-badge offline">Mode Manual</span></p>
+
+    <label for="input-cari-nik">Cari NIK</label>
+    <input type="text" id="input-cari-nik" class="tb-input" list="list-nik-peserta" placeholder="Contoh: 000369" autocomplete="off" />
+    <datalist id="list-nik-peserta"></datalist>
+    <label for="select-karyawan">Karyawan</label>
+    <select id="select-karyawan" class="tb-select"><option value="">Pilih karyawan</option></select>
+    <button type="button" id="btn-refresh-db" class="p-link" style="display:none;">Muat ulang data</button>
+
+    <div class="p-score">
+      <span>Total nilai</span>
+      <strong id="tb-total-nilai">-</strong>
+      <em id="tb-kategori">Menunggu nilai tes tulis</em>
     </div>
-    <div class="helper-bar">
-      <div class="tb-group">
-        <span class="helper-pill">Tanggal Realtime: <strong id="tb-live-date">-</strong></span>
-        <span class="helper-pill" id="tb-ct-helper">Tercepat (Test 1–3): <strong>-</strong> / Target C.T: <strong>144</strong></span>
-        <span class="helper-pill">Total Nilai: <strong id="tb-total-nilai">100</strong> (<strong id="tb-kategori">A / LULUS</strong>)</span>
-      </div>
-      <div class="tb-group">
-        <span>Klik sel <strong>-1 / -3</strong> di Bagian D untuk toggle, klik kotak <strong>TTD</strong> untuk tanda tangan digital.</span>
-      </div>
+    <p class="p-note" id="tb-ct-helper"></p>
+    <p class="p-note">Tanggal <span id="tb-live-date">-</span></p>
+
+    <button type="button" id="btn-print" class="tb-btn primary">Cetak atau simpan PDF</button>
+    <p class="p-note">Ukuran kertas A5. Di bagian D, klik kotak -1 atau -3 untuk menandai. Klik kotak tanda tangan untuk mengisi TTD.</p>
+
+    <div class="p-tools">
+      <button type="button" id="btn-zoom" class="p-link">Zoom: 125%</button>
+      <button type="button" id="btn-demo" class="p-link">Isi contoh</button>
+      <button type="button" id="btn-reset" class="p-link danger">Kosongkan isian</button>
     </div>
-  </header>
+  </aside>
 
   <main class="workspace">
     <div id="sheet-zoom-wrap" class="sheet-zoom-wrap">
@@ -342,10 +369,10 @@
               <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-8" class="cell-input center" /></td>
             </tr>
             <tr class="avg-row">
-              <td colspan="8" class="c" style="position:relative;">
+              <td colspan="7" class="c">
                 <span>NILAI TEST TULIS RATA - RATA = TOTAL NILAI / n</span>
-                <span id="avg-tes-display" style="position:absolute; right:2mm; top:50%; transform:translateY(-50%); font-size:5.7pt;"></span>
-              </td>
+                </td>
+              <td id="avg-tes-display" class="c" style="background:#fff;"></td>
             </tr>
           </tbody>
         </table>
@@ -574,7 +601,7 @@
       { slot: 2, keywords: ['identifikasi wire', 'wire'] },
       { slot: 3, keywords: ['identifikasi material', 'material'] },
       { slot: 4, keywords: ['sub assy', 'suba'], exclude: ['defect', 'deffect'] },
-      { slot: 7, keywords: ['defect sub', 'deffect sub', 'defect setting', 'deffect setting'] },
+      { slot: 7, keywords: ['defect sub', 'defect suba', 'defect setting'] },
       { slot: 8, keywords: ['defect taping', 'deffect taping'] }
     ];
     const ZOOM_LEVELS = [1.0, 1.25, 1.45];
@@ -670,7 +697,7 @@
       let deductA = 0;
       if (n > 0) {
         const avg = Math.round((sum / n) * 10) / 10;
-        document.getElementById('avg-tes-display').textContent = `= ${fmt(avg)} (n=${n})`;
+        document.getElementById('avg-tes-display').textContent = fmt(avg);
         const r = hitungDeductionA(avg);
         deductA = r.poin;
         document.getElementById('total-deduct-a').textContent = String(deductA);
@@ -717,12 +744,13 @@
 
       const total = Math.round((100 + deductA + deductB + deductC + deductD) * 10) / 10;
       const lulus = total >= 80.0;
+      const terisi = n > 0;
       ['a','b','c','d'].forEach((k, idx) => { document.getElementById(`sum-${k}`).textContent = String([deductA, deductB, deductC, deductD][idx]); });
-      document.getElementById('final-total-nilai').textContent = fmt(total);
-      document.getElementById('grade-a').classList.toggle('circled', lulus);
-      document.getElementById('grade-b').classList.toggle('circled', !lulus);
-      document.getElementById('tb-total-nilai').textContent = fmt(total);
-      document.getElementById('tb-kategori').textContent = lulus ? 'A / LULUS' : 'B / TIDAK LULUS';
+      document.getElementById('final-total-nilai').textContent = terisi ? fmt(total) : '';
+      document.getElementById('grade-a').classList.toggle('circled', terisi && lulus);
+      document.getElementById('grade-b').classList.toggle('circled', terisi && !lulus);
+      document.getElementById('tb-total-nilai').textContent = terisi ? fmt(total) : '-';
+      document.getElementById('tb-kategori').textContent = !terisi ? 'Menunggu nilai tes tulis' : lulus ? 'Lulus (A)' : 'Tidak lulus (B)';
     }
 
     const sigCanvas = document.getElementById('sig-modal-canvas');
@@ -780,15 +808,13 @@
     });
     document.getElementById('btn-sig-save').addEventListener('click', () => {
       signatures[activeSigSlot] = sigState.empty ? null : (sigState.uploaded || sigCanvas.toDataURL('image/png'));
-      const img = document.getElementById(`sig-img-${activeSigSlot}`);
-      const ph = document.getElementById(`sig-ph-${activeSigSlot}`);
-      if (isSafeImg(signatures[activeSigSlot])) { img.src = signatures[activeSigSlot]; img.style.display = 'block'; ph.style.display = 'none'; }
-      else { img.removeAttribute('src'); img.style.display = 'none'; ph.style.display = 'inline'; }
+      tampilkanTtd(activeSigSlot);
+      simpanTtd();
       document.getElementById('modal-sig').classList.remove('open');
     });
 
     function autoMatchSlot(namaTes) {
-      const low = String(namaTes || '').toLowerCase();
+      const low = String(namaTes || '').toLowerCase().replace(/deff/g, 'def').replace(/[^a-z0-9]+/g, ' ');
       for (const s of [TEST_SLOTS[4], TEST_SLOTS[5], TEST_SLOTS[0], TEST_SLOTS[1], TEST_SLOTS[2], TEST_SLOTS[3]]) {
         if (s.exclude && s.exclude.some((ex) => low.includes(ex))) continue;
         if (s.keywords.some((kw) => low.includes(kw))) return s.slot;
@@ -796,10 +822,51 @@
       return null;
     }
 
+    function kosongkanIsian() {
+      document.querySelectorAll('#rapor-sheet input').forEach((i) => {
+        if (!['target-ct', 'meta-proses', 'sig-name-approved', 'sig-name-checked'].includes(i.id)) i.value = '';
+      });
+      document.querySelectorAll('.toggle-cell').forEach((c) => { c.textContent = ''; });
+    }
+
+    function tampilkanTtd(k) {
+      const img = document.getElementById(`sig-img-${k}`);
+      const ada = isSafeImg(signatures[k]);
+      if (ada) img.src = signatures[k]; else img.removeAttribute('src');
+      img.style.display = ada ? 'block' : 'none';
+      document.getElementById(`sig-ph-${k}`).style.display = ada ? 'none' : 'inline';
+    }
+
+    function simpanTtd() {
+      try {
+        localStorage.setItem('jai_ttd_rapor_sa', JSON.stringify({
+          signatures,
+          approved: document.getElementById('sig-name-approved').value,
+          checked: document.getElementById('sig-name-checked').value
+        }));
+      } catch (_) { showToast('TTD tidak bisa disimpan di browser ini.'); }
+    }
+
+    function muatTtd() {
+      try {
+        const d = JSON.parse(localStorage.getItem('jai_ttd_rapor_sa'));
+        if (!d) return;
+        ['approved', 'checked'].forEach((k) => {
+          signatures[k] = d.signatures?.[k] || null;
+          document.getElementById(`sig-name-${k}`).value = d[k] ?? '';
+          tampilkanTtd(k);
+        });
+      } catch (_) { /* pakai bawaan */ }
+    }
+
     function pilihKaryawan(nik) {
       currentNikKey = nik;
       const rows = semuaHasil.filter((r) => String(r.nik || '').trim().toUpperCase() === nik);
       if (!rows.length) return;
+      if (nik !== document.getElementById('meta-nik').value) kosongkanIsian();
+      // Tes area Final Assy diutamakan; urutan terbaru tetap dipertahankan
+      const fa = (r) => /final|^fa$/i.test(String(r.nama_area || '').trim()) ? 0 : 1;
+      rows.sort((a, b) => fa(a) - fa(b));
       document.getElementById('meta-nama').value = rows[0].nama || '';
       document.getElementById('meta-nik').value = nik;
       const filled = new Set();
@@ -813,6 +880,9 @@
           }
         }
       });
+      const kurang = [[1, 'General'], [2, 'Wire'], [3, 'Material'], [4, 'Sub Assy'], [7, 'Defect Sub Assy'], [8, 'Defect Taping']]
+        .filter(([s]) => !filled.has(s)).map(([, n]) => n);
+      if (kurang.length) showToast(`Belum ada nilai: ${kurang.join(', ')}`);
       hitungSemua();
     }
 
@@ -822,7 +892,7 @@
       const dl = document.getElementById('list-nik-peserta');
       if (!window.db) { badge.textContent = 'Mode Manual'; sel.style.display = 'none'; return; }
       try {
-        const { data, error } = await window.db.from('hasil_ujian').select('*').order('created_at', { ascending: false });
+        const { data, error } = await window.db.from('hasil_training').select('*').order('created_at', { ascending: false });
         if (error) throw error;
         semuaHasil = data || [];
         const map = new Map();
@@ -837,12 +907,14 @@
         sel.innerHTML = '<option value="">-- Pilih Karyawan --</option>' + entries.map(([n, nm]) => `<option value="${escapeHtml(n)}">${escapeHtml(n)} — ${escapeHtml(nm)}</option>`).join('');
         dl.innerHTML = entries.map(([n, nm]) => `<option value="${escapeHtml(n)} — ${escapeHtml(nm)}"></option>`).join('');
         const paramNik = (new URLSearchParams(location.search).get('nik') || '').trim().toUpperCase();
-        if (paramNik && map.has(paramNik)) { sel.value = paramNik; document.getElementById('input-cari-nik').value = paramNik; pilihKaryawan(paramNik); }
+        if (paramNik && map.has(paramNik)) { sel.value = paramNik; document.getElementById('input-cari-nik').value = paramNik; pilihKaryawan(paramNik); if (new URLSearchParams(location.search).get('print') === '1') setTimeout(() => window.print(), 400); }
       } catch (_) { badge.textContent = 'DB Gagal'; badge.className = 'tb-badge offline'; }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       updateRealtimeDate();
+      muatTtd();
+      ['approved', 'checked'].forEach((k) => document.getElementById(`sig-name-${k}`).addEventListener('input', simpanTtd));
       setInterval(updateRealtimeDate, 30000);
       buildTabelKualitas();
       document.querySelectorAll('.toggle-cell').forEach((c) => c.addEventListener('click', () => {
