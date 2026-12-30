@@ -1,0 +1,1935 @@
+/* ============================================================
+   PT JATIM AUTOCOMP INDONESIA — PORTAL TRAINING
+   Design System: Industrial Editorial & Technical Utilitarian
+   ============================================================ */
+
+   :root {
+    /* Palette — Basic Cream */
+    --bg-canvas: #F5F1E8;
+    --bg-surface: #FCFBF7;
+    --bg-subtle: #ECE6D9;
+    --border: #DED8CB;
+    --border-strong: #C8C0B0;
+  
+    --ink-primary: #1C1B18;
+    --ink-secondary: #5E5A50;
+  
+    --accent-jai: #B8292F;
+    --accent-jai-hover: #961E23;
+    --accent-jai-soft: #F9EFEF;
+  
+    --accent-mod: #1E3A5F;
+    --accent-mod-hover: #162B47;
+    --accent-mod-soft: #EDF2F7;
+  
+    --status-pass-ink: #166534;
+    --status-pass-bg: #E6F4EA;
+    --status-warn-ink: #9A3412;
+    --status-warn-bg: #FEF3C7;
+    --status-fail-ink: #991B1B;
+    --status-fail-bg: #FEE2E2;
+  
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  
+    /* Spacing Scale (4px / 8px) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+  
+    /* Radii & Motion */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur: 180ms;
+  
+    /* Fluid Edge Padding */
+    --edge-pad: clamp(16px, 2.5vw, 32px);
+  }
+  
+  /* ============================================================
+     RESET & BASE
+     ============================================================ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+  
+  body.jai-body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  
+  .hidden {
+    display: none !important;
+  }
+  
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  
+  /* Matikan animasi berkedip/mengambang */
+  .animate-pulse {
+    animation: none !important;
+  }
+  
+  /* Fokus aksesibel seragam */
+  :focus-visible {
+    outline: 2px solid var(--accent-mod);
+    outline-offset: 2px;
+  }
+  
+  /* Hormati prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+  
+  /* ============================================================
+     HEADER SATU BARIS
+     ============================================================ */
+  .jai-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-header-inner {
+    width: 100%;
+    min-height: 60px;
+    padding: var(--space-3) var(--edge-pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  
+  .jai-brand {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  
+  .jai-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border: 1px solid var(--accent-jai);
+    color: var(--accent-jai);
+    background-color: var(--accent-jai-soft);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  
+  .jai-brand-title {
+    margin: 0;
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .jai-brand-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--border);
+  }
+  
+  .jai-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+  
+  .jai-header-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  
+  .jai-header-link:hover {
+    background-color: var(--bg-subtle);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+  
+  .jai-header-link svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  
+  /* ============================================================
+     LAYOUT UTAMA
+     ============================================================ */
+  .jai-main {
+    flex: 1;
+    width: 100%;
+    padding: clamp(16px, 2.5vw, 32px) var(--edge-pad);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .jai-surface {
+    width: 100%;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 32px);
+  }
+  
+  .jai-surface-bare {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* Judul & Label Teknis */
+  .jai-eyebrow {
+    margin: 0 0 var(--space-1) 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-h1 {
+    margin: 0;
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink-primary);
+  }
+  
+  .jai-h2 {
+    margin: 0;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+  
+  .jai-h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+  }
+  
+  .jai-desc {
+    margin: var(--space-1) 0 0 0;
+    font-size: 14px;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-divider {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: var(--space-6) 0;
+  }
+  
+  /* ============================================================
+     FORM CONTROLS (MOBILE SAFE: FONT >= 16px, TOUCH >= 48px)
+     ============================================================ */
+  .jai-label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  
+  .jai-label-meta {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-input,
+  .jai-select,
+  .jai-textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px var(--space-4);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.4;
+    transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  
+  .jai-textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+  
+  .jai-select {
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235E5A50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+  }
+  
+  .jai-input::placeholder,
+  .jai-textarea::placeholder {
+    color: #8E887B;
+  }
+  
+  .jai-input:hover:not(:disabled),
+  .jai-select:hover:not(:disabled),
+  .jai-textarea:hover:not(:disabled) {
+    border-color: var(--ink-secondary);
+  }
+  
+  .jai-input:focus,
+  .jai-select:focus,
+  .jai-textarea:focus {
+    outline: none;
+    border-color: var(--accent-mod);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.14);
+  }
+  
+  .jai-input:disabled,
+  .jai-select:disabled,
+  .jai-textarea:disabled {
+    background-color: var(--bg-subtle);
+    color: #8E887B;
+    border-color: var(--border);
+    cursor: not-allowed;
+  }
+  
+  .jai-input-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+  }
+  
+  .jai-input-mono::placeholder {
+    font-family: var(--font-sans);
+    letter-spacing: normal;
+  }
+  
+  .jai-field-hint-row {
+    margin-top: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  
+  /* ============================================================
+     BUTTONS (TOUCH TARGET MIN 48px)
+     ============================================================ */
+  .jai-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  
+  .jai-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  
+  .jai-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  
+  .jai-btn-full {
+    width: 100%;
+  }
+  
+  .jai-btn-primary {
+    background-color: var(--accent-jai);
+    border-color: var(--accent-jai);
+    color: var(--bg-surface);
+  }
+  
+  .jai-btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-jai-hover);
+    border-color: var(--accent-jai-hover);
+  }
+  
+  .jai-btn-mod {
+    background-color: var(--accent-mod);
+    border-color: var(--accent-mod);
+    color: var(--bg-surface);
+  }
+  
+  .jai-btn-mod:hover:not(:disabled) {
+    background-color: var(--accent-mod-hover);
+    border-color: var(--accent-mod-hover);
+  }
+  
+  .jai-btn-outline {
+    background-color: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+  
+  .jai-btn-outline:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+    border-color: var(--ink-secondary);
+  }
+  
+  .jai-btn-danger-outline {
+    background-color: var(--bg-surface);
+    border-color: #E2B4B4;
+    color: var(--status-fail-ink);
+  }
+  
+  .jai-btn-danger-outline:hover:not(:disabled) {
+    background-color: var(--status-fail-bg);
+    border-color: var(--status-fail-ink);
+  }
+  
+  .jai-btn-compact {
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    font-size: 13px;
+  }
+  
+  /* ============================================================
+     HALAMAN PESERTA — IDENTITAS & PEMILIHAN TES
+     ============================================================ */
+  .jai-start-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: var(--space-6) 0;
+  }
+  
+  .jai-start-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 32px);
+  }
+  
+  .jai-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+  }
+  
+  .jai-active-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--space-6);
+  }
+  
+  .jai-active-meta {
+    min-width: 0;
+  }
+  
+  .jai-active-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  
+  .jai-select-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+  
+  .jai-select-field {
+    min-width: 0;
+  }
+  
+  .jai-select-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  
+  .jai-select-label-row .jai-label {
+    margin-bottom: 0;
+  }
+  
+  .jai-text-action {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-mod);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  
+  .jai-tes-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--bg-subtle);
+    border-left: 3px solid var(--accent-mod);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 13px;
+    color: var(--ink-primary);
+    margin-bottom: var(--space-6);
+  }
+  
+  .jai-tes-meta strong {
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  
+  /* ============================================================
+     HALAMAN PESERTA — PENGERJAAN SOAL
+     ============================================================ */
+  .jai-tab-warning {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    padding: var(--space-3) var(--edge-pad);
+    background-color: var(--status-fail-ink);
+    color: var(--bg-surface);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    border-bottom: 1px solid #7F1D1D;
+  }
+  
+  .jai-quiz-bar {
+    position: sticky;
+    top: 61px;
+    z-index: 25;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-3) 0;
+    margin-bottom: var(--space-6);
+  }
+  
+  .jai-quiz-bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  
+  .jai-quiz-who {
+    min-width: 0;
+  }
+  
+  .jai-quiz-who-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  
+  .jai-quiz-who-tes {
+    margin: 2px 0 0 0;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-quiz-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  
+  .jai-quiz-progress-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  
+  .jai-progress-track {
+    flex: 1;
+    height: 6px;
+    background-color: var(--bg-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  
+  .jai-progress-fill {
+    height: 100%;
+    background-color: var(--accent-jai);
+    transition: width var(--dur) var(--ease);
+  }
+  
+  .jai-progress-text {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+  
+  /* Grid 2 kolom di Desktop: Soal + Panel Navigasi Sticky */
+  .jai-quiz-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 272px;
+    gap: var(--space-8);
+    align-items: start;
+  }
+  
+  .jai-quiz-main {
+    min-width: 0;
+  }
+  
+  /* Kartu Soal hasil render user.js */
+  #container-soal {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  #container-soal > [id^="card-soal-"] {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    padding: var(--space-6) 0 !important;
+    scroll-margin-top: 175px;
+    transition: background-color var(--dur) var(--ease);
+  }
+  
+  #container-soal > [id^="card-soal-"]:first-child {
+    border-top: 0 !important;
+    padding-top: var(--space-2) !important;
+  }
+  
+  #container-soal > [id^="card-soal-"].is-current {
+    box-shadow: inset 3px 0 0 var(--accent-jai);
+    padding-left: var(--space-4) !important;
+  }
+  
+  #container-soal > [id^="card-soal-"].border-red-400 {
+    background-color: var(--status-fail-bg) !important;
+    box-shadow: inset 3px 0 0 var(--accent-jai);
+    padding: var(--space-5) var(--space-4) !important;
+    border-radius: var(--radius-md) !important;
+  }
+  
+  #container-soal > [id^="card-soal-"] > p {
+    max-width: 65ch;
+    margin: 0 0 var(--space-4) 0 !important;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem) !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    color: var(--ink-primary) !important;
+  }
+  
+  /* Opsi jawaban lebar (1 kolom) dengan area sentuh minimal 48px */
+  #container-soal > [id^="card-soal-"] > div {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: var(--space-2) !important;
+    max-width: 65ch;
+  }
+  
+  #container-soal label {
+    display: flex !important;
+    align-items: center !important;
+    gap: var(--space-3) !important;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4) !important;
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+    color: var(--ink-primary) !important;
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  
+  #container-soal label:hover {
+    background-color: var(--bg-subtle) !important;
+    border-color: var(--border-strong) !important;
+  }
+  
+  #container-soal label:has(input[type="radio"]:checked) {
+    background-color: var(--accent-jai-soft) !important;
+    border-color: var(--accent-jai) !important;
+    font-weight: 500;
+  }
+  
+  #container-soal input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 0 !important;
+    accent-color: var(--accent-jai);
+    flex-shrink: 0;
+  }
+  
+  /* Panel Navigasi Nomor Soal (Desktop Sticky Sidebar) */
+  .jai-qnav-panel {
+    position: sticky;
+    top: 168px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+  
+  .jai-qnav-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-qnav-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-qnav-fraction {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  
+  .jai-qnav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  
+  .jai-qnav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0;
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  
+  .jai-qnav-btn:hover {
+    background-color: var(--bg-subtle);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+  
+  .jai-qnav-btn.is-answered {
+    background-color: var(--status-pass-bg);
+    color: var(--status-pass-ink);
+    border-color: #A7D7B5;
+  }
+  
+  .jai-qnav-btn.is-active {
+    background-color: var(--accent-jai);
+    color: var(--bg-surface);
+    border-color: var(--accent-jai);
+  }
+  
+  .jai-qnav-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .jai-legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+  }
+  
+  .jai-legend-swatch.is-active {
+    background-color: var(--accent-jai);
+    border-color: var(--accent-jai);
+  }
+  
+  .jai-legend-swatch.is-answered {
+    background-color: var(--status-pass-bg);
+    border-color: #A7D7B5;
+  }
+  
+  /* Sticky Bottom Bar & Drawer (khusus Mobile <= 768px) */
+  .jai-mobile-bar {
+    display: none;
+  }
+  
+  .jai-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background-color: rgba(28, 27, 24, 0.42);
+  }
+  
+  .jai-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    max-height: 75dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+  
+  .jai-drawer-scroll {
+    overflow-y: auto;
+    padding: var(--space-2) 0;
+  }
+  
+  /* Area Tanda Tangan Lintas Perangkat */
+  .jai-sign-section {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    max-width: 65ch;
+  }
+  
+  .jai-sign-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  
+  .signature-canvas {
+    display: block;
+    width: 100%;
+    height: clamp(160px, 24vw, 210px);
+    background-color: var(--bg-surface);
+    border: 1px dashed #B5AEA0;
+    border-radius: var(--radius-md);
+    touch-action: none;
+    cursor: crosshair;
+    transition: border-color var(--dur) var(--ease);
+  }
+  
+  .signature-canvas:hover,
+  .signature-canvas:focus {
+    border-style: solid;
+    border-color: var(--accent-mod);
+  }
+  
+  .jai-log-box {
+    margin-top: var(--space-6);
+    padding: var(--space-4);
+    background-color: var(--status-fail-bg);
+    border-left: 3px solid var(--status-fail-ink);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  
+  .jai-log-title {
+    margin: 0 0 var(--space-2) 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--status-fail-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  
+  .jai-log-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--status-fail-ink);
+    max-height: 120px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  
+  /* ============================================================
+     HALAMAN HASIL UJIAN
+     ============================================================ */
+  .jai-result-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+  }
+  
+  .jai-score-sheet {
+    width: 100%;
+    max-width: 360px;
+    margin: var(--space-6) 0;
+    padding: var(--space-8) var(--space-6);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent-jai);
+    border-radius: var(--radius-md);
+  }
+  
+  .jai-score-big {
+    margin: var(--space-2) 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(3rem, 2.5rem + 2vw, 4rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-primary);
+  }
+  
+  .jai-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+  
+  /* ============================================================
+     DASHBOARD TRAINER / MODERATOR
+     ============================================================ */
+  .jai-login-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: var(--space-6) 0;
+  }
+  
+  .jai-login-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent-mod);
+    border-radius: var(--radius-lg);
+    padding: clamp(24px, 3vw, 32px);
+  }
+  
+  .jai-login-error {
+    padding: var(--space-3);
+    background-color: var(--status-fail-bg);
+    border-left: 3px solid var(--status-fail-ink);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 13px;
+    color: var(--status-fail-ink);
+    margin: 0;
+  }
+  
+  .jai-workspace {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  
+  .jai-workspace-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-workspace-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .jai-workspace-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  
+  /* Tab Navigasi Underline Minimal */
+  .jai-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--space-1);
+    border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .jai-tabs .tab-btn {
+    position: relative;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    background-color: transparent !important;
+    color: var(--ink-secondary) !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  
+  .jai-tabs .tab-btn:hover {
+    color: var(--ink-primary) !important;
+    background-color: var(--bg-subtle) !important;
+  }
+  
+  /* Override state aktif yang dipasang trainer.js */
+  .jai-tabs .tab-btn.bg-white,
+  .jai-tabs .tab-btn.text-indigo-600 {
+    color: var(--accent-mod) !important;
+    border-bottom-color: var(--accent-mod) !important;
+    background-color: transparent !important;
+  }
+  
+  /* Baris Metrik KPI — Hairline Strip tanpa Nested Box */
+  .jai-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-kpi-cell {
+    padding: var(--space-4) var(--space-5);
+    border-right: 1px solid var(--border);
+  }
+  
+  .jai-kpi-cell:last-child {
+    border-right: 0;
+  }
+  
+  .jai-kpi-label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-kpi-value {
+    margin: var(--space-1) 0 0 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink-primary);
+  }
+  
+  .jai-kpi-value.is-pass { color: var(--status-pass-ink); }
+  .jai-kpi-value.is-fail { color: var(--status-fail-ink); }
+  .jai-kpi-value.is-mod  { color: var(--accent-mod); }
+  
+  /* Filter Bar */
+  .jai-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  
+  /* ============================================================
+     TABEL HAIRLINE 1px & MONOSPACE RIGHT-ALIGN
+     ============================================================ */
+  .jai-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .jai-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--ink-primary);
+  }
+  
+  .jai-table thead th {
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--bg-subtle);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  
+  .jai-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background-color var(--dur) var(--ease);
+  }
+  
+  .jai-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  
+  .jai-table tbody tr:hover {
+    background-color: var(--bg-canvas);
+  }
+  
+  .jai-table tbody td {
+    padding: var(--space-3) var(--space-4);
+    vertical-align: middle;
+    border: 0;
+  }
+  
+  /* Right-align semua kolom numerik / skor / poin judgement */
+  .jai-table th.is-num,
+  .jai-rekap-table td:nth-child(4),
+  .jai-rekap-table td:nth-child(5),
+  .jai-rekap-table td:nth-child(6),
+  .jai-raport-table td:nth-child(4),
+  .jai-raport-table td:nth-child(5),
+  .jai-raport-table td:nth-child(6),
+  .jai-raport-table td:nth-child(7),
+  .jai-raport-table td:nth-child(8) {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  
+  .jai-rekap-table td:nth-child(3),
+  .jai-raport-table td:nth-child(3) {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+  
+  .jai-rekap-table td:nth-child(8) button {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  /* Lembar Raport */
+  .jai-raport-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-raport-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .jai-raport-sheet {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 32px);
+  }
+  
+  .jai-raport-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-5);
+    border-bottom: 2px solid var(--ink-primary);
+  }
+  
+  .jai-raport-meta {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    margin-bottom: var(--space-5);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-raport-meta-wide {
+    grid-column: span 2;
+  }
+  
+  .jai-raport-meta p {
+    margin: 0;
+  }
+  
+  .jai-raport-meta-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+  
+  .jai-raport-meta-val {
+    margin-top: 2px !important;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  
+  .jai-raport-notes {
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    background-color: var(--bg-canvas);
+    border-left: 3px solid var(--accent-mod);
+  }
+  
+  .jai-raport-sign {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+    text-align: center;
+    font-size: 12px;
+  }
+  
+  .jai-sign-slot {
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .jai-sign-name {
+    display: inline-block;
+    margin: var(--space-1) 0 0 0;
+    padding: var(--space-1) var(--space-6) 0;
+    border-top: 1px solid var(--ink-primary);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  
+  /* Bank Soal — Daftar Hairline */
+  .jai-soal-form {
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  
+  .jai-soal-grid-opsi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  
+  #container-bank-soal > div {
+    background-color: var(--bg-surface) !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    padding: var(--space-4) 0 !important;
+    box-shadow: none !important;
+  }
+  
+  /* Master Data — 3 Kolom Bersih dengan Garis Vertikal Tipis */
+  .jai-master-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+  
+  .jai-master-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-right: var(--space-6);
+    border-right: 1px solid var(--border);
+  }
+  
+  .jai-master-col:last-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+  
+  .jai-master-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 320px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+  }
+  
+  .jai-master-list > li {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    padding: var(--space-3) 0 !important;
+    box-shadow: none !important;
+  }
+  
+  /* Modal Penilaian */
+  .jai-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: rgba(28, 27, 24, 0.5);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-4);
+    overflow-y: auto;
+  }
+  
+  .jai-modal {
+    width: 100%;
+    max-width: 640px;
+    margin: auto 0;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 28px);
+  }
+  
+  .jai-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .jai-icon-close {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  
+  .jai-icon-close:hover {
+    background-color: var(--bg-subtle);
+    color: var(--ink-primary);
+  }
+  
+  .jai-modal-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  
+  .jai-stat-readonly {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+  
+  .jai-stat-readonly-val {
+    margin: 2px 0 0 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  
+  /* ============================================================
+     BADGE, CHIP, & TOAST — OVERRIDE WARNA DINAMIS DARI JS
+     ============================================================ */
+  body .bg-emerald-100,
+  body .bg-emerald-50 {
+    background-color: var(--status-pass-bg) !important;
+    color: var(--status-pass-ink) !important;
+    border-color: #A7D7B5 !important;
+  }
+  
+  body .text-emerald-700,
+  body .text-emerald-600 {
+    color: var(--status-pass-ink) !important;
+  }
+  
+  body .bg-red-100,
+  body .bg-red-50 {
+    background-color: var(--status-fail-bg) !important;
+    color: var(--status-fail-ink) !important;
+    border-color: #E2B4B4 !important;
+  }
+  
+  body .text-red-700,
+  body .text-red-600 {
+    color: var(--status-fail-ink) !important;
+  }
+  
+  body .bg-amber-100,
+  body .bg-amber-50,
+  body .bg-yellow-100 {
+    background-color: var(--status-warn-bg) !important;
+    color: var(--status-warn-ink) !important;
+  }
+  
+  body .bg-slate-800 {
+    background-color: var(--ink-primary) !important;
+    color: var(--bg-surface) !important;
+  }
+  
+  body .bg-red-600 {
+    background-color: var(--status-fail-ink) !important;
+    color: var(--bg-surface) !important;
+  }
+  
+  body .bg-indigo-600,
+  body .hover\:bg-indigo-700:hover {
+    background-color: var(--accent-jai) !important;
+    color: var(--bg-surface) !important;
+  }
+  
+  body .bg-indigo-50,
+  body .bg-indigo-100 {
+    background-color: var(--accent-mod-soft) !important;
+    color: var(--accent-mod) !important;
+  }
+  
+  body .text-indigo-600,
+  body .text-indigo-700,
+  body .text-indigo-800,
+  body .text-indigo-900 {
+    color: var(--accent-mod) !important;
+  }
+  
+  body .border-indigo-100,
+  body .border-indigo-200 {
+    border-color: var(--border) !important;
+  }
+  
+  body .bg-slate-200 {
+    background-color: var(--bg-subtle) !important;
+    color: var(--ink-secondary) !important;
+  }
+  
+  body .shadow-sm,
+  body .shadow,
+  body .shadow-md,
+  body .shadow-lg,
+  body .shadow-xl {
+    box-shadow: none !important;
+  }
+  
+  #quiz-timer,
+  #violation-badge,
+  #nik-preview,
+  #res-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  
+  #violation-badge.bg-emerald-100 {
+    border-color: #A7D7B5;
+  }
+  
+  #violation-badge.bg-red-100 {
+    border-color: #E2B4B4;
+  }
+  
+  /* Toast Notification */
+  #toast-container {
+    position: fixed;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 340px;
+    width: calc(100% - 32px);
+    pointer-events: none;
+  }
+  
+  #toast-container .toast-item {
+    pointer-events: auto;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    box-shadow: none !important;
+  }
+  
+  #toast-container .bg-emerald-600 {
+    background-color: var(--status-pass-ink) !important;
+    color: var(--bg-surface) !important;
+  }
+  
+  #toast-container .bg-red-600 {
+    background-color: var(--status-fail-ink) !important;
+    color: var(--bg-surface) !important;
+  }
+  
+  #toast-container .bg-amber-500 {
+    background-color: var(--status-warn-bg) !important;
+    color: var(--status-warn-ink) !important;
+    border-color: #E5B97C !important;
+  }
+  
+  #toast-container .bg-slate-800 {
+    background-color: var(--ink-primary) !important;
+    color: var(--bg-surface) !important;
+  }
+  
+  /* ============================================================
+     RESPONSIF — TABLET & HP (<= 1024px, <= 768px, <= 640px)
+     ============================================================ */
+  @media (max-width: 1024px) {
+    .jai-master-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .jai-master-col {
+      padding-right: 0;
+      padding-bottom: var(--space-6);
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .jai-master-col:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .jai-raport-meta {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .jai-raport-meta-wide {
+      grid-column: span 3;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .jai-select-grid,
+    .jai-filter-bar,
+    .jai-raport-filters,
+    .jai-soal-grid-opsi,
+    .jai-modal-stat-grid,
+    .jai-raport-sign {
+      grid-template-columns: 1fr;
+    }
+  
+    .jai-kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .jai-kpi-cell:nth-child(2) {
+      border-right: 0;
+    }
+    .jai-kpi-cell:nth-child(1),
+    .jai-kpi-cell:nth-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+  
+    .jai-raport-meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .jai-raport-meta-wide {
+      grid-column: span 2;
+    }
+  
+    /* Quiz: 1 kolom + sidebar disembunyikan, ganti ke Sticky Bottom Bar + Drawer */
+    .jai-quiz-layout {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  
+    .jai-qnav-panel {
+      display: none;
+    }
+  
+    #container-soal > [id^="card-soal-"] {
+      scroll-margin-top: 155px;
+    }
+  
+    body.jai-quiz-active .jai-main {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  
+    body.jai-quiz-active .jai-mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+    }
+  
+    .jai-mobile-bar .jai-btn {
+      min-height: 48px;
+      padding: 0 var(--space-3);
+      font-size: 13px;
+    }
+  
+    .jai-qnav-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  
+    .jai-qnav-btn {
+      min-height: 48px;
+    }
+  
+    /* Tabel Rekap Trainer -> Daftar Kartu Vertikal */
+    .jai-rekap-table thead {
+      display: none;
+    }
+  
+    .jai-rekap-table,
+    .jai-rekap-table tbody,
+    .jai-rekap-table tr,
+    .jai-rekap-table td {
+      display: block;
+      width: 100%;
+    }
+  
+    .jai-rekap-table tbody tr {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-surface);
+    }
+  
+    .jai-rekap-table tbody tr:hover {
+      background-color: var(--bg-surface);
+    }
+  
+    .jai-rekap-table td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 6px 0;
+      text-align: right !important;
+    }
+  
+    .jai-rekap-table td[colspan] {
+      display: block;
+      text-align: center !important;
+      padding: var(--space-6) 0;
+      color: var(--ink-secondary);
+    }
+  
+    .jai-rekap-table td[colspan]::before {
+      content: none !important;
+    }
+  
+    .jai-rekap-table td::before {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      text-align: left;
+      flex-shrink: 0;
+    }
+  
+    .jai-rekap-table td:nth-child(1) {
+      display: block;
+      text-align: left !important;
+      padding-top: 0;
+      padding-bottom: var(--space-2);
+      margin-bottom: var(--space-1);
+      border-bottom: 1px solid var(--border);
+    }
+    .jai-rekap-table td:nth-child(1)::before { content: none; }
+    .jai-rekap-table td:nth-child(2)::before { content: "Area / Test"; }
+    .jai-rekap-table td:nth-child(3)::before { content: "Tanggal"; }
+    .jai-rekap-table td:nth-child(4)::before { content: "Teori"; }
+    .jai-rekap-table td:nth-child(5)::before { content: "Praktik"; }
+    .jai-rekap-table td:nth-child(6)::before { content: "Skor Akhir"; }
+    .jai-rekap-table td:nth-child(7) {
+      align-items: center;
+    }
+    .jai-rekap-table td:nth-child(7)::before { content: "Status & TTD"; }
+    .jai-rekap-table td:nth-child(8) {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      padding-top: var(--space-3);
+      margin-top: var(--space-2);
+      border-top: 1px solid var(--border);
+    }
+    .jai-rekap-table td:nth-child(8)::before {
+      content: "Aksi";
+      width: 100%;
+      margin-bottom: var(--space-1);
+    }
+    .jai-rekap-table td:nth-child(8) button {
+      min-height: 44px;
+      padding: 0 var(--space-4);
+    }
+  
+    /* Tabel Raport padat -> Scroll horizontal dengan kolom pertama sticky */
+    .jai-raport-table th:first-child,
+    .jai-raport-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 140px;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border);
+    }
+    .jai-raport-table thead th:first-child {
+      background-color: var(--bg-subtle);
+    }
+  
+    /* Tombol aksi Bank Soal & Master Data lega di HP */
+    #container-bank-soal button,
+    .jai-master-list button {
+      min-height: 44px;
+      padding: 0 var(--space-3);
+    }
+  
+    .jai-raport-toolbar .jai-btn {
+      width: 100%;
+    }
+  
+    .jai-modal-backdrop {
+      padding: var(--space-2);
+    }
+  }
+  
+  @media (max-width: 640px) {
+    .jai-brand-sub {
+      display: none;
+    }
+    .jai-header-inner {
+      min-height: 56px;
+      padding: var(--space-2) var(--space-4);
+    }
+    .jai-header-link span {
+      display: none;
+    }
+    .jai-header-link {
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 var(--space-2);
+      justify-content: center;
+    }
+    .jai-quiz-bar {
+      top: 57px;
+    }
+  }
+  
+  /* ============================================================
+     MODE CETAK RAPORT
+     ============================================================ */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    html,
+    body.jai-body {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      min-height: auto !important;
+    }
+    .no-print {
+      display: none !important;
+    }
+    .jai-main {
+      padding: 0 !important;
+    }
+    .jai-raport-sheet {
+      border: 0 !important;
+      padding: 0 !important;
+      background: #FFFFFF !important;
+    }
+    .jai-table-wrap {
+      overflow: visible !important;
+      border-color: #333333 !important;
+    }
+    .jai-table thead th {
+      background: #ECE6D9 !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }

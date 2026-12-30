@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Portal Ujian Training — PT Jatim Autocomp Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="jai-body">
+
+  <!-- BANNER PERINGATAN PINDAH TAB -->
+  <div id="tab-warning" class="no-print hidden jai-tab-warning" role="alert">
+    Peringatan: terdeteksi meninggalkan halaman ujian. Kejadian dicatat untuk Trainer.
+  </div>
+
+  <!-- HEADER RINGKAS SATU BARIS -->
+  <header class="no-print jai-header">
+    <div class="jai-header-inner">
+      <div class="jai-brand">
+        <span class="jai-brand-mark">PT JAI</span>
+        <h1 class="jai-brand-title">Portal Ujian Training</h1>
+        <span class="jai-brand-sub">Training &amp; Development</span>
+      </div>
+      <div class="jai-header-actions">
+        <a href="trainer.html" class="jai-header-link" aria-label="Buka area Trainer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="7" y1="9" x2="17" y2="9"></line>
+            <line x1="7" y1="13" x2="13" y2="13"></line>
+          </svg>
+          <span>Area Trainer</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="jai-main">
+
+    <!-- HALAMAN 1: IDENTITAS PESERTA (BERSIH, TANPA PANEL PANDUAN / STEPPER) -->
+    <section id="page-start" class="jai-start-wrap" aria-labelledby="judul-start">
+      <div class="jai-start-panel">
+        <p class="jai-eyebrow">Lembar Ujian Internal</p>
+        <h2 id="judul-start" class="jai-h1">Identitas Peserta</h2>
+        <p class="jai-desc">Masukkan nama lengkap dan NIK 6 digit (000 + 3 digit akhir).</p>
+
+        <form id="form-start" novalidate class="jai-form-stack">
+          <div>
+            <label for="input-nama" class="jai-label">Nama Lengkap</label>
+            <input type="text" id="input-nama" required autocomplete="name"
+              placeholder="Sesuai data karyawan" class="jai-input" />
+          </div>
+
+          <div>
+            <label for="input-nik" class="jai-label">NIK Karyawan</label>
+            <input type="text" id="input-nik" inputmode="numeric" maxlength="6" autocomplete="off"
+              required placeholder="Contoh: 000369" class="jai-input jai-input-mono" />
+            <div class="jai-field-hint-row">
+              <span>Wajib 6 digit angka diawali <strong class="mono">000</strong>.</span>
+              <span id="nik-preview" class="mono">0/6 digit</span>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-lanjut" class="jai-btn jai-btn-primary jai-btn-full">
+            Lanjut
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- HALAMAN 2: PILIH AREA KERJA, JOBDESK & DAFTAR TES -->
+    <section id="page-select" class="hidden jai-surface">
+      <div class="jai-active-strip">
+        <div class="jai-active-meta">
+          <p class="jai-eyebrow">Peserta Aktif</p>
+          <p id="select-peserta-info" class="jai-active-name">-</p>
+        </div>
+        <button type="button" id="btn-ganti-identitas" class="jai-btn jai-btn-outline jai-btn-compact">
+          Ubah Identitas
+        </button>
+      </div>
+
+      <form id="form-select-tes">
+        <div class="jai-select-grid">
+          <div class="jai-select-field">
+            <div class="jai-select-label-row">
+              <label for="select-area" class="jai-label">Area Kerja</label>
+              <button type="button" id="btn-retry-area" class="hidden jai-text-action">Muat ulang</button>
+            </div>
+            <select id="select-area" required class="jai-select">
+              <option value="">Memuat area kerja...</option>
+            </select>
+          </div>
+
+          <div class="jai-select-field">
+            <label for="select-jobdesk" class="jai-label">Jobdesk</label>
+            <select id="select-jobdesk" required disabled class="jai-select">
+              <option value="">Pilih Area Kerja dahulu</option>
+            </select>
+          </div>
+
+          <div class="jai-select-field">
+            <label for="select-tes" class="jai-label">Daftar Tes</label>
+            <select id="select-tes" required disabled class="jai-select">
+              <option value="">Pilih Jobdesk dahulu</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="info-tes-preview" class="hidden jai-tes-meta"></div>
+
+        <button type="submit" id="btn-mulai" class="jai-btn jai-btn-primary jai-btn-full">
+          Mulai Ujian
+        </button>
+      </form>
+    </section>
+
+    <!-- HALAMAN 3: PENGERJAAN SOAL -->
+    <section id="page-quiz" class="hidden jai-surface-bare">
+      <!-- Bar Status Sticky -->
+      <div class="jai-quiz-bar">
+        <div class="jai-quiz-bar-top">
+          <div class="jai-quiz-who">
+            <span id="info-peserta" class="jai-quiz-who-name"></span>
+            <p id="info-tes" class="jai-quiz-who-tes"></p>
+          </div>
+          <div class="jai-quiz-chips">
+            <span id="quiz-timer" aria-label="Sisa waktu">00:00</span>
+            <span id="violation-badge">Pindah Tab: 0x</span>
+          </div>
+        </div>
+        <div class="jai-quiz-progress-row">
+          <div class="jai-progress-track">
+            <div id="progress-bar" class="jai-progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="progress-text" class="jai-progress-text">0 / 0 dijawab</span>
+        </div>
+      </div>
+
+      <!-- Layout Desktop: Soal Kiri + Navigasi Nomor Kanan -->
+      <div class="jai-quiz-layout">
+        <div class="jai-quiz-main">
+          <form id="form-quiz" novalidate>
+            <div id="container-soal"></div>
+
+            <!-- Tanda Tangan Peserta -->
+            <div class="jai-sign-section">
+              <div class="jai-sign-head">
+                <div>
+                  <h3 class="jai-h3">Tanda Tangan Peserta</h3>
+                  <p class="jai-desc" style="font-size: 13px;">Goreskan tanda tangan di area putih gading berikut.</p>
+                </div>
+                <button type="button" id="btn-clear-ttd-peserta" class="jai-btn jai-btn-outline jai-btn-compact">
+                  Hapus TTD
+                </button>
+              </div>
+              <canvas id="canvas-ttd-peserta" class="signature-canvas"></canvas>
+            </div>
+
+            <div style="margin-top: 24px; max-width: 65ch;">
+              <button type="submit" id="btn-kumpul" class="jai-btn jai-btn-primary jai-btn-full">
+                Kirim Ujian
+              </button>
+            </div>
+          </form>
+
+          <!-- Log Pindah Tab -->
+          <div id="box-log" class="hidden jai-log-box">
+            <p class="jai-log-title">Catatan Pindah Tab</p>
+            <ul id="tab-log" class="jai-log-list"></ul>
+          </div>
+        </div>
+
+        <!-- Panel Navigasi Nomor Soal (Desktop) -->
+        <aside class="jai-qnav-panel" aria-label="Navigasi nomor soal">
+          <div class="jai-qnav-head">
+            <p class="jai-qnav-title">Navigasi Soal</p>
+            <span id="quiz-nav-fraction" class="jai-qnav-fraction">00/00</span>
+          </div>
+          <div id="quiz-nav-grid" class="jai-qnav-grid"></div>
+          <div class="jai-qnav-legend">
+            <span class="jai-legend-item">
+              <span class="jai-legend-swatch is-active"></span>Aktif
+            </span>
+            <span class="jai-legend-item">
+              <span class="jai-legend-swatch is-answered"></span>Terjawab
+            </span>
+            <span class="jai-legend-item">
+              <span class="jai-legend-swatch"></span>Belum
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HALAMAN 4: HASIL UJIAN -->
+    <section id="page-result" class="hidden jai-result-wrap">
+      <p class="jai-eyebrow">Evaluasi Tersimpan</p>
+      <h2 class="jai-h1">Ujian Selesai</h2>
+      <p id="res-info" class="jai-desc" style="color: var(--ink-primary); font-weight: 600;"></p>
+      <p id="res-tes" class="jai-desc"></p>
+      <p id="res-tanggal" class="mono" style="font-size: 12px; color: var(--ink-secondary); margin-top: 4px;"></p>
+
+      <div class="jai-score-sheet">
+        <p class="jai-eyebrow" style="margin-bottom: 0;">Skor Teori</p>
+        <p id="res-skor" class="jai-score-big">0</p>
+        <p id="res-detail" style="margin: 0 0 6px 0; font-size: 14px; color: var(--ink-primary);"></p>
+        <p id="res-judgement" class="mono" style="margin: 0 0 16px 0; font-size: 12px; color: var(--ink-secondary);"></p>
+        <span id="res-status"></span>
+      </div>
+
+      <p id="res-log-info" style="margin: 0 0 24px 0; font-size: 12px; color: var(--ink-secondary);"></p>
+
+      <div class="jai-result-actions">
+        <button type="button" id="btn-tes-lagi" class="jai-btn jai-btn-primary">
+          Kerjakan Tes Lain
+        </button>
+        <button type="button" onclick="location.reload()" class="jai-btn jai-btn-outline">
+          Ganti Peserta
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- STICKY BOTTOM BAR (HP <= 768px SAJA, MUNCUL SAAT UJIAN AKTIF) -->
+  <nav id="quiz-mobile-bar" class="no-print jai-mobile-bar" aria-label="Kontrol soal">
+    <button type="button" id="btn-nav-prev" class="jai-btn jai-btn-outline">
+      Sebelumnya
+    </button>
+    <button type="button" id="btn-open-drawer" class="jai-btn jai-btn-outline mono" aria-expanded="false" aria-controls="quiz-drawer">
+      <span id="quiz-mobile-fraction">01/01</span>
+    </button>
+    <button type="button" id="btn-nav-next" class="jai-btn jai-btn-primary">
+      Lanjut
+    </button>
+  </nav>
+
+  <!-- DRAWER NOMOR SOAL (HP <= 768px) -->
+  <div id="quiz-drawer-backdrop" class="hidden jai-drawer-backdrop"></div>
+  <div id="quiz-drawer" class="hidden jai-drawer" role="dialog" aria-modal="true" aria-label="Pilih nomor soal">
+    <div class="jai-qnav-head" style="margin-bottom: 8px;">
+      <p class="jai-qnav-title">Lompat ke Nomor Soal</p>
+      <button type="button" id="btn-close-drawer" class="jai-icon-close" aria-label="Tutup daftar soal">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="jai-drawer-scroll">
+      <div id="quiz-drawer-grid" class="jai-qnav-grid"></div>
+    </div>
+    <div class="jai-qnav-legend">
+      <span class="jai-legend-item">
+        <span class="jai-legend-swatch is-active"></span>Aktif
+      </span>
+      <span class="jai-legend-item">
+        <span class="jai-legend-swatch is-answered"></span>Terjawab
+      </span>
+      <span class="jai-legend-item">
+        <span class="jai-legend-swatch"></span>Belum
+      </span>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/user.js"></script>
+
+  <!-- Enhancer UI Navigasi Soal Adaptif (tanpa mengubah logika user.js) -->
+  <script>
+    (function () {
+      const pageQuiz = document.getElementById('page-quiz');
+      const containerSoal = document.getElementById('container-soal');
+      const formQuiz = document.getElementById('form-quiz');
+      const navGrid = document.getElementById('quiz-nav-grid');
+      const drawerGrid = document.getElementById('quiz-drawer-grid');
+      const navFraction = document.getElementById('quiz-nav-fraction');
+      const mobileFraction = document.getElementById('quiz-mobile-fraction');
+      const btnPrev = document.getElementById('btn-nav-prev');
+      const btnNext = document.getElementById('btn-nav-next');
+      const btnOpenDrawer = document.getElementById('btn-open-drawer');
+      const btnCloseDrawer = document.getElementById('btn-close-drawer');
+      const drawer = document.getElementById('quiz-drawer');
+      const backdrop = document.getElementById('quiz-drawer-backdrop');
+
+      let activeIndex = 0;
+      let cards = [];
+      let scrollLockUntil = 0;
+      let observer = null;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function toggleDrawer(open) {
+        drawer.classList.toggle('hidden', !open);
+        backdrop.classList.toggle('hidden', !open);
+        btnOpenDrawer.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      function syncBodyClass() {
+        const isActive = !pageQuiz.classList.contains('hidden');
+        document.body.classList.toggle('jai-quiz-active', isActive);
+        if (!isActive) toggleDrawer(false);
+      }
+
+      function isCardAnswered(card) {
+        return Boolean(card && card.querySelector('input[type="radio"]:checked'));
+      }
+
+      function updateStates() {
+        const total = cards.length;
+        if (!total) {
+          navFraction.textContent = '00/00';
+          mobileFraction.textContent = '00/00';
+          return;
+        }
+        const safeIdx = Math.max(0, Math.min(activeIndex, total - 1));
+        activeIndex = safeIdx;
+
+        const fraction = `${pad2(safeIdx + 1)}/${pad2(total)}`;
+        navFraction.textContent = fraction;
+        mobileFraction.textContent = fraction;
+
+        cards.forEach((card, idx) => {
+          card.classList.toggle('is-current', idx === safeIdx);
+        });
+
+        [navGrid, drawerGrid].forEach((grid) => {
+          grid.querySelectorAll('.jai-qnav-btn').forEach((btn, idx) => {
+            btn.classList.toggle('is-answered', isCardAnswered(cards[idx]));
+            btn.classList.toggle('is-active', idx === safeIdx);
+          });
+        });
+
+        btnPrev.disabled = safeIdx === 0;
+        btnNext.textContent = safeIdx === total - 1 ? 'Kirim Ujian' : 'Lanjut';
+      }
+
+      function goToQuestion(idx) {
+        if (!cards.length) return;
+        const targetIdx = Math.max(0, Math.min(idx, cards.length - 1));
+        activeIndex = targetIdx;
+        scrollLockUntil = Date.now() + 650;
+        updateStates();
+        cards[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        toggleDrawer(false);
+      }
+
+      function buildNav() {
+        cards = Array.from(containerSoal.querySelectorAll('[id^="card-soal-"]'));
+        activeIndex = 0;
+
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+
+        [navGrid, drawerGrid].forEach((grid) => {
+          grid.innerHTML = '';
+          cards.forEach((_, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'jai-qnav-btn';
+            btn.textContent = pad2(idx + 1);
+            btn.setAttribute('aria-label', `Soal nomor ${idx + 1}`);
+            btn.addEventListener('click', () => goToQuestion(idx));
+            grid.appendChild(btn);
+          });
+        });
+
+        if ('IntersectionObserver' in window && cards.length) {
+          observer = new IntersectionObserver(
+            (entries) => {
+              if (Date.now() < scrollLockUntil) return;
+              const visible = entries
+                .filter((en) => en.isIntersecting)
+                .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+              if (visible.length) {
+                const idx = cards.indexOf(visible[0].target);
+                if (idx !== -1 && idx !== activeIndex) {
+                  activeIndex = idx;
+                  updateStates();
+                }
+              }
+            },
+            { rootMargin: '-22% 0px -60% 0px', threshold: 0 }
+          );
+          cards.forEach((c) => observer.observe(c));
+        }
+
+        updateStates();
+      }
+
+      containerSoal.addEventListener('change', (e) => {
+        const card = e.target.closest('[id^="card-soal-"]');
+        const idx = cards.indexOf(card);
+        if (idx !== -1) activeIndex = idx;
+        updateStates();
+      });
+
+      btnPrev.addEventListener('click', () => goToQuestion(activeIndex - 1));
+      btnNext.addEventListener('click', () => {
+        if (activeIndex < cards.length - 1) {
+          goToQuestion(activeIndex + 1);
+        } else if (typeof formQuiz.requestSubmit === 'function') {
+          formQuiz.requestSubmit();
+        } else {
+          document.getElementById('btn-kumpul').click();
+        }
+      });
+
+      btnOpenDrawer.addEventListener('click', () => toggleDrawer(true));
+      btnCloseDrawer.addEventListener('click', () => toggleDrawer(false));
+      backdrop.addEventListener('click', () => toggleDrawer(false));
+
+      new MutationObserver(buildNav).observe(containerSoal, { childList: true });
+      new MutationObserver(syncBodyClass).observe(pageQuiz, { attributes: true, attributeFilter: ['class'] });
+
+      syncBodyClass();
+      if (containerSoal.children.length) buildNav();
+    })();
+  </script>
+</body>
+</html>

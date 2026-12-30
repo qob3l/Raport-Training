@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluation Sheet — Final Assy (Sub Assy) | A5</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg-desk: #e5e7eb;
+      --ink: #000000;
+      --hdr-fill: #e7e4dc;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg-desk);
+      color: var(--ink);
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    .toolbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tb-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tb-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .tb-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600; background: #334155; color: #e2e8f0; }
+    .tb-badge.online { background: #065f46; color: #d1fae5; }
+    .tb-badge.offline { background: #92400e; color: #fef3c7; }
+
+    .tb-select, .tb-input {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      min-width: 165px;
+    }
+
+    .tb-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tb-btn:hover { background: #334155; }
+    .tb-btn.primary { background: #4f46e5; border-color: #6366f1; }
+    .tb-btn.danger { background: #7f1d1d; border-color: #dc2626; }
+
+    .helper-bar {
+      max-width: 1120px;
+      margin: 6px auto 0;
+      padding-top: 6px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .helper-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+    .helper-pill strong { color: #93c5fd; }
+
+    .workspace { padding: 20px 12px 48px; display: flex; justify-content: center; overflow-x: auto; }
+    .sheet-zoom-wrap { zoom: 1.25; transition: zoom 0.15s ease; }
+
+    .a5-sheet {
+      width: 148mm;
+      height: 210mm;
+      padding: 5mm;
+      background: #ffffff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    table.form-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 5.5pt; line-height: 1.15; }
+    table.form-tbl th, table.form-tbl td { border: 0.6pt solid #000; padding: 0.4mm 0.8mm; vertical-align: middle; overflow: hidden; }
+    .outer-box { border: 1.1pt solid #000; }
+    .hdr-bg { background: var(--hdr-fill); font-weight: 700; }
+    .b { font-weight: 700; }
+    .c { text-align: center; }
+    .l { text-align: left; }
+
+    .sec-title { font-size: 6.1pt; font-weight: 700; text-transform: uppercase; margin: 1.4mm 0 0.45mm 0; line-height: 1.1; }
+
+    .top-header-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.1pt solid #000; }
+    .top-header-tbl td { border: 0.6pt solid #000; padding: 0.35mm 1mm; vertical-align: middle; }
+    .company-cell { vertical-align: top !important; padding: 1.2mm 1.5mm !important; }
+    .company-name { font-size: 6.8pt; font-weight: 700; line-height: 1.15; }
+    .company-sub { font-size: 4.9pt; font-style: italic; font-weight: 700; margin-top: 0.6mm; }
+    .company-sec { font-size: 5.9pt; font-weight: 700; margin-top: 1.6mm; }
+    .batch-title { font-size: 5.9pt; font-weight: 700; text-align: center; height: 3.6mm; padding: 0.3mm !important; }
+    .batch-body { text-align: center; vertical-align: middle !important; }
+    .meta-lbl { font-size: 5.1pt; font-weight: 700; white-space: nowrap; height: 3.35mm; }
+    .meta-colon { font-size: 5.1pt; font-weight: 700; text-align: center; padding: 0 !important; }
+    .meta-val { font-size: 5.4pt; font-weight: 700; height: 3.35mm; padding: 0 0.8mm !important; }
+    .sheet-title { font-size: 6.6pt; font-weight: 700; text-transform: uppercase; margin-top: 1.2mm; margin-bottom: 0.2mm; line-height: 1.1; }
+
+    .vert-cell { padding: 0 !important; text-align: center; vertical-align: middle; background: #fff; }
+    .vert-text { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 5.7pt; letter-spacing: 0.08em; display: inline-block; white-space: nowrap; }
+    .vert-text.compact { font-size: 5.1pt; letter-spacing: 0.04em; }
+
+    .cell-input {
+      width: 100%; height: 100%; border: none; background: transparent;
+      font-family: Arial, Helvetica, sans-serif; font-size: inherit; font-weight: 700;
+      color: #000; text-align: inherit; padding: 0 0.3mm; margin: 0; outline: none; display: block;
+    }
+    .cell-input.left { text-align: left; }
+    .cell-input.center { text-align: center; }
+    .cell-input.sm { font-size: 5.2pt; }
+    .cell-input.lg { font-size: 6.8pt; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+    .toggle-cell { cursor: pointer; user-select: none; font-weight: 700; font-size: 5.8pt; text-align: center; }
+    .toggle-cell.active-deduct { background: #fee2e2; }
+    .std-bracket-cell { font-size: 5.2pt; font-weight: 400; text-align: center; }
+    .std-bracket-val { font-size: 6.6pt; font-weight: 700; text-align: center; }
+    .std-highlight { background: #dbeafe !important; box-shadow: inset 0 0 0 0.7pt #1d4ed8; }
+    .std-highlight-bad { background: #fee2e2 !important; box-shadow: inset 0 0 0 0.7pt #b91c1c; }
+
+    .tbl-a tbody tr td { height: 4.15mm; font-size: 5.15pt; }
+    .tbl-a thead tr th { font-size: 5.15pt; padding: 0.5mm 0.5mm; line-height: 1.1; }
+    .tbl-a .avg-row td { height: 4.2mm; background: var(--hdr-fill); font-size: 5.8pt; font-weight: 700; }
+    .tbl-std thead th { font-size: 4.9pt; height: 5.1mm; padding: 0.3mm 0.5mm; line-height: 1.05; }
+    .tbl-std tbody td { height: 5.2mm; }
+    .tbl-b thead th { font-size: 5.1pt; padding: 0.35mm 0.4mm; line-height: 1.05; }
+    .tbl-b tbody td { height: 4.6mm; font-size: 5.6pt; }
+    .tbl-c thead th { font-size: 5.1pt; padding: 0.35mm 0.4mm; line-height: 1.05; height: 5.2mm; }
+    .tbl-c tbody td { height: 3.35mm; font-size: 5.1pt; padding: 0.15mm 0.8mm; }
+    .tbl-d thead th { font-size: 4.8pt; padding: 0.3mm 0.4mm; height: 3.8mm; line-height: 1.05; }
+    .tbl-d tbody td { height: 3.38mm; font-size: 4.85pt; padding: 0.15mm 0.7mm; }
+
+    .bottom-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 1.5mm; flex: 1; gap: 4mm; }
+    .bottom-left { width: 72mm; }
+    .bottom-right { width: 40mm; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; padding-bottom: 0.2mm; }
+    .tbl-kelulusan thead th { font-size: 4.9pt; padding: 0.3mm 0.5mm; line-height: 1.08; }
+    .tbl-kelulusan tbody td { height: 3.35mm; font-size: 4.9pt; padding: 0.15mm 0.7mm; }
+    .tbl-std-nilai thead th { font-size: 4.8pt; height: 3.3mm; padding: 0.2mm 0.4mm; background: #fff; }
+    .tbl-std-nilai tbody td { height: 3.35mm; font-size: 4.9pt; padding: 0.15mm 0.5mm; }
+
+    .grade-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 1.2mm; font-weight: 700; font-size: 5.5pt; }
+    .grade-item { display: inline-flex; align-items: center; justify-content: center; width: 3.8mm; height: 3.1mm; border-radius: 50%; border: 0.9pt solid transparent; font-weight: 700; }
+    .grade-item.circled { border-color: #000 !important; }
+
+    .sig-tbl { width: 36mm; border-collapse: collapse; table-layout: fixed; border: 1pt solid #000; }
+    .sig-tbl th { border: 0.6pt solid #000; font-size: 4.7pt; font-weight: 700; padding: 0.4mm 0; height: 3.3mm; text-align: center; background: #fff; }
+    .sig-box-td { border: 0.6pt solid #000; height: 12.5mm; padding: 0.5mm; text-align: center; vertical-align: middle; cursor: pointer; background: #fff; }
+    .sig-img { max-width: 100%; max-height: 11.2mm; object-fit: contain; display: block; margin: 0 auto; }
+    .sig-placeholder { font-size: 4.3pt; color: #94a3b8; font-style: italic; }
+    .sig-name-td { border: 0.6pt solid #000; height: 3.5mm; padding: 0; text-align: center; }
+    .doc-code { font-size: 4.5pt; font-weight: 700; margin-top: 0.6mm; color: #000; text-align: right; letter-spacing: 0.03em; }
+
+    .row-has-err td:not(.vert-cell):not(.total-c-cell) { background: #fef2f2; }
+    .qty-cell-wrap { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .mini-step-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 11px; height: 11px; font-size: 8px; line-height: 1; padding: 0; border: 0.5px solid #94a3b8; border-radius: 2px; background: #fff; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .mini-step-btn.minus { left: 1px; }
+    .mini-step-btn.plus { right: 1px; }
+    .qty-cell-wrap:hover .mini-step-btn { display: inline-flex; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; font-family: system-ui, Arial, sans-serif; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; color: #0f172a; border-radius: 12px; width: 100%; max-width: 460px; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+    .modal-close { background: transparent; border: none; font-size: 20px; cursor: pointer; color: #64748b; }
+    .sig-canvas-wrap { border: 1.5px dashed #94a3b8; border-radius: 8px; background: #f8fafc; height: 170px; overflow: hidden; margin-bottom: 10px; }
+    #sig-modal-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .m-btn { padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; }
+    .m-btn.primary { background: #4f46e5; color: #fff; border-color: #4338ca; }
+    .m-btn.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 8px; font-family: system-ui, Arial, sans-serif; font-size: 12px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .toast.show { opacity: 1; }
+
+    @page { size: A5 portrait; margin: 0; }
+    @media print {
+      html, body { background: #fff !important; width: 148mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      .workspace { padding: 0 !important; margin: 0 !important; display: block !important; overflow: visible !important; }
+      .sheet-zoom-wrap { zoom: 1 !important; }
+      .a5-sheet { width: 148mm !important; height: 209.5mm !important; padding: 5mm !important; margin: 0 !important; box-shadow: none !important; border: none !important; page-break-after: avoid !important; break-after: avoid !important; }
+      .std-highlight, .std-highlight-bad, .toggle-cell.active-deduct, .row-has-err td:not(.vert-cell):not(.total-c-cell) { background: transparent !important; box-shadow: none !important; }
+      .sig-placeholder { display: none !important; }
+      .hdr-bg, .tbl-a .avg-row td { background: #e7e4dc !important; }
+      .grade-item.circled { border: 1pt solid #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="tb-group">
+        <div class="tb-title">
+          Rapor Evaluasi SA — A5
+          <span id="db-status-badge" class="tb-badge offline">Mode Manual</span>
+        </div>
+        <input type="text" id="input-cari-nik" class="tb-input" list="list-nik-peserta" placeholder="Ketik NIK (000369)..." autocomplete="off" />
+        <datalist id="list-nik-peserta"></datalist>
+        <select id="select-karyawan" class="tb-select">
+          <option value="">-- Pilih Karyawan --</option>
+        </select>
+        <button type="button" id="btn-refresh-db" class="tb-btn" style="display:none;">Muat Ulang</button>
+      </div>
+      <div class="tb-group">
+        <button type="button" id="btn-zoom" class="tb-btn">Zoom: 125%</button>
+        <button type="button" id="btn-demo" class="tb-btn">Isi Contoh</button>
+        <button type="button" id="btn-reset" class="tb-btn danger">Reset</button>
+        <button type="button" id="btn-print" class="tb-btn primary">Cetak / PDF (A5)</button>
+      </div>
+    </div>
+    <div class="helper-bar">
+      <div class="tb-group">
+        <span class="helper-pill">Tanggal Realtime: <strong id="tb-live-date">-</strong></span>
+        <span class="helper-pill" id="tb-ct-helper">Tercepat (Test 1–3): <strong>-</strong> / Target C.T: <strong>144</strong></span>
+        <span class="helper-pill">Total Nilai: <strong id="tb-total-nilai">100</strong> (<strong id="tb-kategori">A / LULUS</strong>)</span>
+      </div>
+      <div class="tb-group">
+        <span>Klik sel <strong>-1 / -3</strong> di Bagian D untuk toggle, klik kotak <strong>TTD</strong> untuk tanda tangan digital.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div id="sheet-zoom-wrap" class="sheet-zoom-wrap">
+      <section class="a5-sheet" id="rapor-sheet">
+        <table class="top-header-tbl">
+          <colgroup>
+            <col style="width: 39%;" /><col style="width: 11%;" /><col style="width: 24%;" /><col style="width: 2.2%;" /><col style="width: 23.8%;" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td rowspan="5" class="company-cell">
+                <div class="company-name">PT JATIM AUTOCOMP INDONESIA</div>
+                <div class="company-sub">WIRING HARNESS MANUFACTURER</div>
+                <div class="company-sec">TRAINING SECTION</div>
+              </td>
+              <td class="batch-title">BATCH</td>
+              <td class="meta-lbl">NAMA</td><td class="meta-colon">:</td>
+              <td class="meta-val"><input type="text" id="meta-nama" class="cell-input left sm" /></td>
+            </tr>
+            <tr>
+              <td rowspan="4" class="batch-body"><input type="text" id="meta-batch" class="cell-input center lg" /></td>
+              <td class="meta-lbl">NIM</td><td class="meta-colon">:</td>
+              <td class="meta-val"><input type="text" id="meta-nim" class="cell-input left sm" /></td>
+            </tr>
+            <tr>
+              <td class="meta-lbl">NIK</td><td class="meta-colon">:</td>
+              <td class="meta-val"><input type="text" id="meta-nik" class="cell-input left sm" /></td>
+            </tr>
+            <tr>
+              <td class="meta-lbl">TGL TRAINING</td><td class="meta-colon">:</td>
+              <td class="meta-val" id="meta-tgl-training" style="font-size:5.3pt; font-weight:700;"></td>
+            </tr>
+            <tr>
+              <td class="meta-lbl" style="font-size:4.5pt;">PROSES TEMPORARY LICENSE</td><td class="meta-colon">:</td>
+              <td class="meta-val"><input type="text" id="meta-proses" class="cell-input left sm" value="SUBA" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sheet-title">EVALUATION SHEET FOR TEMPORARY LICENSE - NEW OPERATOR</div>
+
+        <div class="sec-title" style="margin-top:0.5mm;">A. JUDGEMENT UNTUK TEST TULIS</div>
+        <table class="form-tbl outer-box tbl-a">
+          <colgroup>
+            <col style="width: 6.5%;" /><col style="width: 4.5%;" /><col style="width: 27%;" /><col style="width: 12%;" />
+            <col style="width: 6.5%;" /><col style="width: 4.5%;" /><col style="width: 27%;" /><col style="width: 12%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="2" class="hdr-bg">NO</th>
+              <th class="hdr-bg">JENIS TES TULIS</th>
+              <th class="hdr-bg">NILAI<br /><span style="font-size:4.1pt;">( @ MIN = 80 )</span></th>
+              <th colspan="2" class="hdr-bg">NO</th>
+              <th class="hdr-bg">JENIS TES TULIS</th>
+              <th class="hdr-bg">NILAI<br /><span style="font-size:4.1pt;">( @ MIN = 80 )</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4" class="vert-cell"><span class="vert-text">FINAL ASSY</span></td>
+              <td class="c">1</td><td class="l">GENERAL TES</td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-1" class="cell-input center" /></td>
+              <td rowspan="4" class="vert-cell"><span class="vert-text">FINAL ASSY</span></td>
+              <td class="c">5</td><td class="l">SETTING</td><td class="c b" style="font-size:6pt;">-</td>
+            </tr>
+            <tr>
+              <td class="c">2</td><td class="l">TEST IDENTIFIKASI WIRE</td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-2" class="cell-input center" /></td>
+              <td class="c">6</td><td class="l">TAPING</td><td class="c b" style="font-size:6pt;">-</td>
+            </tr>
+            <tr>
+              <td class="c">3</td><td class="l">TEST IDENTIFIKASI MATERIAL</td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-3" class="cell-input center" /></td>
+              <td class="c">7</td><td class="l" style="font-size:4.75pt; line-height:1.05;">TES DEFECT SUB ASSY / SETTING</td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-7" class="cell-input center" /></td>
+            </tr>
+            <tr>
+              <td class="c">4</td><td class="l">SUB ASSY</td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-4" class="cell-input center" /></td>
+              <td class="c">8</td><td class="l">TES DEFECT TAPING</td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" max="100" id="tes-8" class="cell-input center" /></td>
+            </tr>
+            <tr class="avg-row">
+              <td colspan="8" class="c" style="position:relative;">
+                <span>NILAI TEST TULIS RATA - RATA = TOTAL NILAI / n</span>
+                <span id="avg-tes-display" style="position:absolute; right:2mm; top:50%; transform:translateY(-50%); font-size:5.7pt;"></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">JUDGEMENT STANDARD</div>
+        <table class="form-tbl outer-box tbl-std">
+          <colgroup>
+            <col style="width: 30%;" /><col style="width: 10%;" /><col style="width: 10%;" /><col style="width: 10%;" /><col style="width: 10%;" /><col style="width: 9%;" /><col style="width: 21%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="hdr-bg">NILAI TEST TULIS RATA - RATA</th>
+              <th id="std-h-0" class="std-bracket-cell hdr-bg">95.1 - 100</th>
+              <th id="std-h-1" class="std-bracket-cell hdr-bg">90.1 - 95</th>
+              <th id="std-h-2" class="std-bracket-cell hdr-bg">85.1 - 90</th>
+              <th id="std-h-3" class="std-bracket-cell hdr-bg">80.0 - 85</th>
+              <th id="std-h-4" class="std-bracket-cell hdr-bg">&lt;80.0</th>
+              <th class="hdr-bg" style="font-size:4.75pt;">TOTAL DEDUCTION<br />POINT (A)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c b" style="font-size:5.4pt;">DEDUCTION POINT</td>
+              <td id="std-v-0" class="std-bracket-val">0</td>
+              <td id="std-v-1" class="std-bracket-val">-1</td>
+              <td id="std-v-2" class="std-bracket-val">-2</td>
+              <td id="std-v-3" class="std-bracket-val">-5</td>
+              <td id="std-v-4" class="std-bracket-val">-10</td>
+              <td id="total-deduct-a" class="c b" style="font-size:7pt;"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">B. JUDGEMENT UNTUK KECEPATAN KERJA</div>
+        <table class="form-tbl outer-box tbl-b">
+          <colgroup>
+            <col style="width: 11%;" /><col style="width: 16%;" /><col style="width: 8.6%;" /><col style="width: 8.6%;" /><col style="width: 8.6%;" /><col style="width: 26.2%;" /><col style="width: 21%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="hdr-bg">FINAL<br />ASSY</th>
+              <th class="hdr-bg">TARGET C.T</th>
+              <th class="hdr-bg">TEST 1<br /><span style="font-size:4.4pt;">( MIN )</span></th>
+              <th class="hdr-bg">TEST 2<br /><span style="font-size:4.4pt;">( MIN )</span></th>
+              <th class="hdr-bg">TEST 3<br /><span style="font-size:4.4pt;">( MIN )</span></th>
+              <th class="hdr-bg">DEDUCTION<br />POINT (B)</th>
+              <th class="hdr-bg">TOTAL DEDUCTION<br />POINT (B)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c" style="font-size:5.1pt;">SUB ASSY</td>
+              <td class="c b" style="padding:0;"><input type="number" step="0.1" id="target-ct" value="144" class="cell-input center" /></td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" id="ct-test-1" class="cell-input center" /></td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" id="ct-test-2" class="cell-input center" /></td>
+              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" id="ct-test-3" class="cell-input center" /></td>
+              <td class="c" style="padding:0;"><input type="number" step="1" max="0" id="deduct-b-input" class="cell-input center" placeholder="0" /></td>
+              <td id="total-deduct-b" class="c b" style="font-size:6.8pt;">0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">C. JUDGEMENT UNTUK KUALITAS KERJA</div>
+        <table class="form-tbl outer-box tbl-c">
+          <colgroup>
+            <col style="width: 6.5%;" /><col style="width: 46.3%;" /><col style="width: 13.1%;" /><col style="width: 13.1%;" /><col style="width: 21%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="hdr-bg" style="font-size:4.2pt; padding:0;">PROS<br />ES</th>
+              <th class="hdr-bg">JENIS KESALAHAN</th>
+              <th class="hdr-bg">FATAL<br />( -5 )</th>
+              <th class="hdr-bg">JML KESALAHAN<br /><span style="font-size:4.4pt;">( n )</span></th>
+              <th class="hdr-bg">TOTAL DEDUCTION<br />POINT (C)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-kualitas"></tbody>
+        </table>
+
+        <div class="sec-title" style="font-size:5.75pt;">D. JUDGEMENT UNTUK KETAATAN TERHADAP PROSEDUR KERJA &amp; PEMAHAMAN POINT PENTING</div>
+        <table class="form-tbl outer-box tbl-d">
+          <colgroup>
+            <col style="width: 6.5%;" /><col style="width: 30.5%;" /><col style="width: 6.8%;" /><col style="width: 28.4%;" /><col style="width: 6.8%;" /><col style="width: 21%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="hdr-bg" style="font-size:4.2pt; padding:0;">PROSES</th>
+              <th class="hdr-bg">PROSEDUR KERJA</th>
+              <th class="hdr-bg">-1</th>
+              <th class="hdr-bg">POINT PENTING</th>
+              <th class="hdr-bg">-3</th>
+              <th class="hdr-bg" style="font-size:4.25pt;">TOTAL DEDUCTION<br />POINT (D)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="5" class="vert-cell"><span class="vert-text compact">SUB ASSY</span></td>
+              <td class="l" contenteditable="true" spellcheck="false">1. CARA BACA SAKIHAME</td>
+              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="0"></td>
+              <td class="l" contenteditable="true" spellcheck="false">1. LAKUKAN SELF CEK</td>
+              <td class="toggle-cell key-toggle" data-val="-3" data-idx="0"></td>
+              <td rowspan="5" id="total-deduct-d" class="c b" style="font-size:7pt;">0</td>
+            </tr>
+            <tr>
+              <td class="l" contenteditable="true" spellcheck="false">2. CARA INSERT CIRCUIT</td>
+              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="1"></td>
+              <td class="l" contenteditable="true" spellcheck="false">2.PERHATIKAN INST. KANBAN</td>
+              <td class="toggle-cell key-toggle" data-val="-3" data-idx="1"></td>
+            </tr>
+            <tr>
+              <td class="l" contenteditable="true" spellcheck="false">3. CARA MELAKUKAN CEK GATA</td>
+              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="2"></td>
+              <td class="l"></td><td></td>
+            </tr>
+            <tr>
+              <td class="l" contenteditable="true" spellcheck="false">4. CARA MELAKUKAN PROSES SPACER</td>
+              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="3"></td>
+              <td class="l"></td><td></td>
+            </tr>
+            <tr>
+              <td class="l" contenteditable="true" spellcheck="false">5. CARA MELETAKKAN CIRCUIT PADA SAO</td>
+              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="4"></td>
+              <td class="l"></td><td></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="bottom-grid">
+          <div class="bottom-left">
+            <div class="sec-title" style="margin-top:0.2mm; font-size:5.85pt;">JUDGEMENT KELULUSAN OPERATOR</div>
+            <table class="form-tbl outer-box tbl-kelulusan">
+              <colgroup><col style="width: 67%;" /><col style="width: 33%;" /></colgroup>
+              <thead>
+                <tr>
+                  <th rowspan="2" class="hdr-bg" style="background:#fff; font-size:5pt;">FAKTOR PENILAIAN</th>
+                  <th class="hdr-bg" style="background:#fff; font-size:4.4pt;">TOTAL DEDUCTION POINT</th>
+                </tr>
+                <tr><th class="hdr-bg" style="background:#fff; font-size:4.6pt;">SUB ASSY</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span>1. TES TULIS RATA - RATA</span><span class="b">(A)</span></span></td><td id="sum-a" class="c b">0</td></tr>
+                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span>2. KECEPATAN KERJA</span><span class="b">(B)</span></span></td><td id="sum-b" class="c b">0</td></tr>
+                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span>3. KUALITAS KERJA</span><span class="b">(C)</span></span></td><td id="sum-c" class="c b">0</td></tr>
+                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span style="font-size:4.65pt;">4. PROSEDUR KERJA DAN POINT PENTING</span><span class="b">(D)</span></span></td><td id="sum-d" class="c b">0</td></tr>
+                <tr><td class="l b" style="font-size:4.9pt;">TOTAL NILAI = 100 + ( A ) + ( B ) + ( C ) + ( D )</td><td id="final-total-nilai" class="c b" style="font-size:6.2pt;">100</td></tr>
+                <tr>
+                  <td class="l b" style="font-size:4.9pt;">KATEGORI KELULUSAN</td>
+                  <td class="c">
+                    <span class="grade-wrap">
+                      <span id="grade-a" class="grade-item circled">A</span>
+                      <span style="font-size:5pt; font-weight:700;">/</span>
+                      <span id="grade-b" class="grade-item">B</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="sec-title" style="margin-top:1.7mm; font-size:5.75pt;">STANDART TOTAL NILAI &amp; KATEGORI KELULUSAN</div>
+            <table class="form-tbl outer-box tbl-std-nilai" style="width: 55mm;">
+              <colgroup><col style="width: 31%;" /><col style="width: 49%;" /><col style="width: 20%;" /></colgroup>
+              <thead><tr><th class="b">TOTAL NILAI</th><th class="b">KATEGORI KELULUSAN</th><th class="b">KODE</th></tr></thead>
+              <tbody>
+                <tr><td class="c">80.0 - 100</td><td class="c b">LULUS</td><td class="c b">A</td></tr>
+                <tr><td class="c">&lt; 80</td><td class="c b">TIDAK LULUS</td><td class="c b">B</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bottom-right">
+            <table class="sig-tbl">
+              <thead><tr><th>APPROVED</th><th>CHECKED</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="sig-box-td" id="sig-slot-approved">
+                    <img id="sig-img-approved" class="sig-img" alt="TTD Approved" style="display:none;" />
+                    <span id="sig-ph-approved" class="sig-placeholder">Klik untuk TTD</span>
+                  </td>
+                  <td class="sig-box-td" id="sig-slot-checked">
+                    <img id="sig-img-checked" class="sig-img" alt="TTD Checked" style="display:none;" />
+                    <span id="sig-ph-checked" class="sig-placeholder">Klik untuk TTD</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="sig-name-td"><input type="text" id="sig-name-approved" class="cell-input center sm" value="WWI" /></td>
+                  <td class="sig-name-td"><input type="text" id="sig-name-checked" class="cell-input center sm" value="NUR" /></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="doc-code" contenteditable="true" spellcheck="false">REV.12</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="modal-sig" class="modal-backdrop no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-sig-title">Tanda Tangan Digital</h3>
+        <button type="button" class="modal-close" id="btn-sig-close">&times;</button>
+      </div>
+      <div class="sig-canvas-wrap"><canvas id="sig-modal-canvas"></canvas></div>
+      <div class="modal-actions">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <label class="m-btn">Upload Gambar<input type="file" id="sig-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;" /></label>
+          <button type="button" id="btn-sig-clear" class="m-btn danger">Hapus</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-sig-cancel" class="m-btn">Batal</button>
+          <button type="button" id="btn-sig-save" class="m-btn primary">Simpan TTD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast no-print"></div>
+  <script src="js/config.js" onerror="window.__NO_LOCAL_CONFIG__ = true;"></script>
+  <script>
+    const DEFECT_LIST = [
+      'TPO', 'CROSS CCT', 'WRONG CAVITY', 'MISSING CCT', 'MISSING SPACER',
+      'CIRCUIT OVER', 'WRONG CCT', 'MISSING INSERT', 'MISSING PART'
+    ];
+    const TEST_SLOTS = [
+      { slot: 1, keywords: ['general'] },
+      { slot: 2, keywords: ['identifikasi wire', 'wire'] },
+      { slot: 3, keywords: ['identifikasi material', 'material'] },
+      { slot: 4, keywords: ['sub assy', 'suba'], exclude: ['defect', 'deffect'] },
+      { slot: 7, keywords: ['defect sub', 'deffect sub', 'defect setting', 'deffect setting'] },
+      { slot: 8, keywords: ['defect taping', 'deffect taping'] }
+    ];
+    const ZOOM_LEVELS = [1.0, 1.25, 1.45];
+    let zoomIdx = 1;
+    let semuaHasil = [];
+    let currentNikKey = '';
+    let signatures = { approved: null, checked: null };
+    let activeSigSlot = null;
+    let sigState = { drawing: false, empty: true, lastPt: null, uploaded: null };
+
+    const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const isSafeImg = (v) => typeof v === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+    const fmt = (n) => (n === '' || n === null || n === undefined || Number.isNaN(Number(n))) ? '' : (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1).replace(/\.0+$/, ''));
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function updateRealtimeDate() {
+      const now = new Date();
+      const d = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      document.getElementById('meta-tgl-training').textContent = d;
+      document.getElementById('tb-live-date').textContent = `${d} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function hitungDeductionA(avg) {
+      if (avg >= 95.1) return { poin: 0, idx: 0 };
+      if (avg >= 90.1) return { poin: -1, idx: 1 };
+      if (avg >= 85.1) return { poin: -2, idx: 2 };
+      if (avg >= 80.0) return { poin: -5, idx: 3 };
+      return { poin: -10, idx: 4 };
+    }
+
+    function buildTabelKualitas() {
+      const tbody = document.getElementById('tbody-kualitas');
+      tbody.innerHTML = DEFECT_LIST.map((nama, i) => `
+        <tr data-defect-row="${i}">
+          ${i === 0 ? '<td rowspan="9" class="vert-cell"><span class="vert-text">SUB ASSY</span></td>' : ''}
+          <td class="l">${escapeHtml(nama)}</td>
+          <td class="c" style="padding:0;"><input type="number" step="5" max="0" data-defect-fatal="${i}" class="cell-input center sm" /></td>
+          <td class="c" style="padding:0;">
+            <div class="qty-cell-wrap">
+              <button type="button" class="mini-step-btn minus no-print" data-step="-1" data-idx="${i}">-</button>
+              <input type="number" step="1" min="0" data-defect-qty="${i}" class="cell-input center sm" />
+              <button type="button" class="mini-step-btn plus no-print" data-step="1" data-idx="${i}">+</button>
+            </div>
+          </td>
+          ${i === 0 ? '<td rowspan="9" id="total-deduct-c" class="c b total-c-cell" style="font-size:7pt;">0</td>' : ''}
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-defect-qty]').forEach((inp) => inp.addEventListener('input', () => {
+        const f = tbody.querySelector(`[data-defect-fatal="${inp.dataset.defectQty}"]`);
+        const q = Math.max(0, Math.round(Number(inp.value || 0)));
+        f.value = q > 0 ? String(q * -5) : '';
+        hitungSemua();
+      }));
+
+      tbody.querySelectorAll('[data-defect-fatal]').forEach((inp) => inp.addEventListener('input', () => {
+        const q = tbody.querySelector(`[data-defect-qty="${inp.dataset.defectFatal}"]`);
+        const abs = Math.abs(Number(inp.value || 0));
+        if (Number(inp.value) > 0) inp.value = String(-abs);
+        q.value = abs > 0 ? fmt(abs / 5) : '';
+        hitungSemua();
+      }));
+
+      tbody.querySelectorAll('.mini-step-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const i = btn.dataset.idx;
+        const q = tbody.querySelector(`[data-defect-qty="${i}"]`);
+        const f = tbody.querySelector(`[data-defect-fatal="${i}"]`);
+        const next = Math.max(0, Number(q.value || 0) + Number(btn.dataset.step));
+        q.value = next ? String(next) : '';
+        f.value = next ? String(next * -5) : '';
+        hitungSemua();
+      }));
+    }
+
+    function hitungSemua() {
+      const slots = [1, 2, 3, 4, 7, 8];
+      let sum = 0, n = 0;
+      slots.forEach((s) => {
+        const v = document.getElementById(`tes-${s}`).value.trim();
+        if (v !== '' && !Number.isNaN(Number(v))) { sum += Number(v); n++; }
+      });
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`std-h-${i}`).classList.remove('std-highlight', 'std-highlight-bad');
+        document.getElementById(`std-v-${i}`).classList.remove('std-highlight', 'std-highlight-bad');
+      }
+      let deductA = 0;
+      if (n > 0) {
+        const avg = Math.round((sum / n) * 10) / 10;
+        document.getElementById('avg-tes-display').textContent = `= ${fmt(avg)} (n=${n})`;
+        const r = hitungDeductionA(avg);
+        deductA = r.poin;
+        document.getElementById('total-deduct-a').textContent = String(deductA);
+        const cls = r.idx === 4 ? 'std-highlight-bad' : 'std-highlight';
+        document.getElementById(`std-h-${r.idx}`).classList.add(cls);
+        document.getElementById(`std-v-${r.idx}`).classList.add(cls);
+      } else {
+        document.getElementById('avg-tes-display').textContent = '';
+        document.getElementById('total-deduct-a').textContent = '';
+      }
+
+      const targetCt = Number(document.getElementById('target-ct').value || 144);
+      const tVals = ['ct-test-1', 'ct-test-2', 'ct-test-3'].map((id) => document.getElementById(id).value.trim()).filter((v) => v !== '' && !Number.isNaN(Number(v))).map(Number);
+      document.getElementById('tb-ct-helper').innerHTML = tVals.length
+        ? `Tercepat (Test 1–3): <strong>${fmt(Math.min(...tVals))}</strong> / Target C.T: <strong>${fmt(targetCt)}</strong>`
+        : `Tercepat (Test 1–3): <strong>-</strong> / Target C.T: <strong>${fmt(targetCt)}</strong>`;
+
+      const bInp = document.getElementById('deduct-b-input');
+      let deductB = 0;
+      if (bInp.value.trim() !== '' && !Number.isNaN(Number(bInp.value))) {
+        const bn = Number(bInp.value);
+        deductB = bn > 0 ? -Math.abs(bn) : bn;
+        if (bn > 0) bInp.value = String(deductB);
+      }
+      document.getElementById('total-deduct-b').textContent = String(deductB);
+
+      let deductC = 0;
+      DEFECT_LIST.forEach((_, i) => {
+        const row = document.querySelector(`[data-defect-row="${i}"]`);
+        const fv = document.querySelector(`[data-defect-fatal="${i}"]`).value.trim();
+        const num = fv !== '' && !Number.isNaN(Number(fv)) ? Number(fv) : 0;
+        deductC += num;
+        row.classList.toggle('row-has-err', num < 0);
+      });
+      document.getElementById('total-deduct-c').textContent = String(deductC);
+
+      let deductD = 0;
+      document.querySelectorAll('.toggle-cell').forEach((cell) => {
+        const t = cell.textContent.trim();
+        if (t === '-1' || t === '-3') { deductD += Number(t); cell.classList.add('active-deduct'); }
+        else cell.classList.remove('active-deduct');
+      });
+      document.getElementById('total-deduct-d').textContent = String(deductD);
+
+      const total = Math.round((100 + deductA + deductB + deductC + deductD) * 10) / 10;
+      const lulus = total >= 80.0;
+      ['a','b','c','d'].forEach((k, idx) => { document.getElementById(`sum-${k}`).textContent = String([deductA, deductB, deductC, deductD][idx]); });
+      document.getElementById('final-total-nilai').textContent = fmt(total);
+      document.getElementById('grade-a').classList.toggle('circled', lulus);
+      document.getElementById('grade-b').classList.toggle('circled', !lulus);
+      document.getElementById('tb-total-nilai').textContent = fmt(total);
+      document.getElementById('tb-kategori').textContent = lulus ? 'A / LULUS' : 'B / TIDAK LULUS';
+    }
+
+    const sigCanvas = document.getElementById('sig-modal-canvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    function resizeSig() {
+      const r = sigCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sigCanvas.width = Math.round(r.width * dpr);
+      sigCanvas.height = Math.round(r.height * dpr);
+      sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round'; sigCtx.lineWidth = 2.4; sigCtx.strokeStyle = '#0f172a';
+    }
+    function openSig(slot) {
+      activeSigSlot = slot;
+      document.getElementById('modal-sig-title').textContent = `TTD Digital — ${slot.toUpperCase()}`;
+      document.getElementById('modal-sig').classList.add('open');
+      setTimeout(() => {
+        resizeSig();
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        sigState.empty = true; sigState.uploaded = null;
+        if (isSafeImg(signatures[slot])) {
+          const img = new Image();
+          img.onload = () => { sigCtx.drawImage(img, 0, 0, sigCanvas.clientWidth, sigCanvas.clientHeight); sigState.empty = false; };
+          img.src = signatures[slot];
+        }
+      }, 20);
+    }
+    sigCanvas.addEventListener('pointerdown', (e) => {
+      const r = sigCanvas.getBoundingClientRect();
+      sigState.drawing = true; sigState.lastPt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      sigState.empty = false; sigState.uploaded = null;
+    });
+    sigCanvas.addEventListener('pointermove', (e) => {
+      if (!sigState.drawing) return;
+      const r = sigCanvas.getBoundingClientRect();
+      const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      sigCtx.beginPath(); sigCtx.moveTo(sigState.lastPt.x, sigState.lastPt.y); sigCtx.lineTo(pt.x, pt.y); sigCtx.stroke();
+      sigState.lastPt = pt;
+    });
+    ['pointerup','pointercancel'].forEach((ev) => sigCanvas.addEventListener(ev, () => { sigState.drawing = false; }));
+    document.getElementById('sig-slot-approved').addEventListener('click', () => openSig('approved'));
+    document.getElementById('sig-slot-checked').addEventListener('click', () => openSig('checked'));
+    document.getElementById('btn-sig-close').addEventListener('click', () => document.getElementById('modal-sig').classList.remove('open'));
+    document.getElementById('btn-sig-cancel').addEventListener('click', () => document.getElementById('modal-sig').classList.remove('open'));
+    document.getElementById('btn-sig-clear').addEventListener('click', () => { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); sigState.empty = true; sigState.uploaded = null; });
+    document.getElementById('sig-file-input').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        sigState.uploaded = rd.result; sigState.empty = false;
+        const img = new Image(); img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.clientWidth, sigCanvas.clientHeight); img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    document.getElementById('btn-sig-save').addEventListener('click', () => {
+      signatures[activeSigSlot] = sigState.empty ? null : (sigState.uploaded || sigCanvas.toDataURL('image/png'));
+      const img = document.getElementById(`sig-img-${activeSigSlot}`);
+      const ph = document.getElementById(`sig-ph-${activeSigSlot}`);
+      if (isSafeImg(signatures[activeSigSlot])) { img.src = signatures[activeSigSlot]; img.style.display = 'block'; ph.style.display = 'none'; }
+      else { img.removeAttribute('src'); img.style.display = 'none'; ph.style.display = 'inline'; }
+      document.getElementById('modal-sig').classList.remove('open');
+    });
+
+    function autoMatchSlot(namaTes) {
+      const low = String(namaTes || '').toLowerCase();
+      for (const s of [TEST_SLOTS[4], TEST_SLOTS[5], TEST_SLOTS[0], TEST_SLOTS[1], TEST_SLOTS[2], TEST_SLOTS[3]]) {
+        if (s.exclude && s.exclude.some((ex) => low.includes(ex))) continue;
+        if (s.keywords.some((kw) => low.includes(kw))) return s.slot;
+      }
+      return null;
+    }
+
+    function pilihKaryawan(nik) {
+      currentNikKey = nik;
+      const rows = semuaHasil.filter((r) => String(r.nik || '').trim().toUpperCase() === nik);
+      if (!rows.length) return;
+      document.getElementById('meta-nama').value = rows[0].nama || '';
+      document.getElementById('meta-nik').value = nik;
+      const filled = new Set();
+      rows.forEach((row) => {
+        const slot = autoMatchSlot(row.nama_tes);
+        if (slot && !filled.has(slot)) {
+          const skor = row.skor_teori ?? row.skor;
+          if (skor !== null && skor !== undefined && skor !== '') {
+            document.getElementById(`tes-${slot}`).value = fmt(skor);
+            filled.add(slot);
+          }
+        }
+      });
+      hitungSemua();
+    }
+
+    async function initSupabase() {
+      const badge = document.getElementById('db-status-badge');
+      const sel = document.getElementById('select-karyawan');
+      const dl = document.getElementById('list-nik-peserta');
+      if (!window.db) { badge.textContent = 'Mode Manual'; sel.style.display = 'none'; return; }
+      try {
+        const { data, error } = await window.db.from('hasil_ujian').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        semuaHasil = data || [];
+        const map = new Map();
+        semuaHasil.forEach((r) => {
+          const nik = String(r.nik || '').trim().toUpperCase();
+          if (nik && !map.has(nik)) map.set(nik, r.nama || nik);
+        });
+        badge.textContent = `Supabase Aktif (${map.size})`;
+        badge.className = 'tb-badge online';
+        document.getElementById('btn-refresh-db').style.display = 'inline-block';
+        const entries = Array.from(map.entries()).sort((a,b) => a[0].localeCompare(b[0]));
+        sel.innerHTML = '<option value="">-- Pilih Karyawan --</option>' + entries.map(([n, nm]) => `<option value="${escapeHtml(n)}">${escapeHtml(n)} — ${escapeHtml(nm)}</option>`).join('');
+        dl.innerHTML = entries.map(([n, nm]) => `<option value="${escapeHtml(n)} — ${escapeHtml(nm)}"></option>`).join('');
+        const paramNik = (new URLSearchParams(location.search).get('nik') || '').trim().toUpperCase();
+        if (paramNik && map.has(paramNik)) { sel.value = paramNik; document.getElementById('input-cari-nik').value = paramNik; pilihKaryawan(paramNik); }
+      } catch (_) { badge.textContent = 'DB Gagal'; badge.className = 'tb-badge offline'; }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateRealtimeDate();
+      setInterval(updateRealtimeDate, 30000);
+      buildTabelKualitas();
+      document.querySelectorAll('.toggle-cell').forEach((c) => c.addEventListener('click', () => {
+        c.textContent = c.textContent.trim() === c.dataset.val ? '' : c.dataset.val;
+        hitungSemua();
+      }));
+      ['meta-nama','meta-nik','meta-nim','meta-batch','meta-proses','tes-1','tes-2','tes-3','tes-4','tes-7','tes-8','target-ct','ct-test-1','ct-test-2','ct-test-3','deduct-b-input']
+        .forEach((id) => document.getElementById(id).addEventListener('input', hitungSemua));
+      document.getElementById('select-karyawan').addEventListener('change', (e) => pilihKaryawan(e.target.value));
+      document.getElementById('input-cari-nik').addEventListener('input', (e) => {
+        const nik = (e.target.value.trim().toUpperCase().match(/^([A-Z0-9]+)/) || [])[1] || '';
+        if (semuaHasil.some((r) => String(r.nik || '').trim().toUpperCase() === nik)) {
+          document.getElementById('select-karyawan').value = nik;
+          pilihKaryawan(nik);
+        }
+      });
+      document.getElementById('btn-refresh-db').addEventListener('click', initSupabase);
+      document.getElementById('btn-zoom').addEventListener('click', () => {
+        zoomIdx = (zoomIdx + 1) % ZOOM_LEVELS.length;
+        document.getElementById('sheet-zoom-wrap').style.zoom = ZOOM_LEVELS[zoomIdx];
+        document.getElementById('btn-zoom').textContent = `Zoom: ${Math.round(ZOOM_LEVELS[zoomIdx]*100)}%`;
+      });
+      document.getElementById('btn-demo').addEventListener('click', () => {
+        document.getElementById('meta-nama').value = 'BUDI SANTOSO';
+        document.getElementById('meta-nik').value = '000369';
+        document.getElementById('meta-batch').value = '12';
+        ['92','90','95','88','94','93'].forEach((v, i) => { document.getElementById(`tes-${[1,2,3,4,7,8][i]}`).value = v; });
+        ['140','136','132'].forEach((v, i) => { document.getElementById(`ct-test-${i+1}`).value = v; });
+        hitungSemua();
+        showToast('Contoh diisi.');
+      });
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        document.querySelectorAll('input').forEach((i) => { if (i.id === 'target-ct') i.value = '144'; else if (i.id === 'meta-proses') i.value = 'SUBA'; else if (!['sig-name-approved','sig-name-checked'].includes(i.id)) i.value = ''; });
+        document.querySelectorAll('.toggle-cell').forEach((c) => { c.textContent = ''; });
+        hitungSemua();
+      });
+      document.getElementById('btn-print').addEventListener('click', () => { updateRealtimeDate(); window.print(); });
+      hitungSemua();
+      initSupabase();
+    });
+  </script>
+</body>
+</html>
