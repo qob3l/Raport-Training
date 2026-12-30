@@ -16,7 +16,7 @@
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 md:p-8 font-sans text-slate-800">
 
-  <!-- BANNER PERINGATAN PINDAH TAB (Muncul sementara saat kembali ke tab tes) -->
+  <!-- BANNER PERINGATAN PINDAH TAB -->
   <div id="tab-warning" class="no-print hidden fixed top-0 left-0 right-0 z-50 bg-red-600 text-white text-center text-xs md:text-sm font-bold py-2.5 px-4 shadow-lg">
     ⚠️ PERINGATAN: Terdeteksi berpindah tab / meninggalkan halaman tes! Pelanggaran telah dicatat.
   </div>
@@ -45,7 +45,7 @@
          BAGIAN A: TES TRAINING (START / QUIZ / RESULT)
          ========================================== -->
     <div id="section-tes">
-      <!-- HALAMAN 1: FORM IDENTITAS -->
+      <!-- HALAMAN 1: FORM IDENTITAS (NAMA & NIK SAJA) -->
       <div id="page-start">
         <form id="form-start" class="space-y-4">
           <div>
@@ -54,45 +54,14 @@
               class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium mb-1">Divisi</label>
-              <select id="input-divisi" required
-                class="w-full border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="Operasional">Operasional</option>
-                <option value="Sales & Marketing">Sales & Marketing</option>
-                <option value="Admin & Finance">Admin & Finance</option>
-                <option value="IT & Teknologi">IT & Teknologi</option>
-                <option value="HRD">HRD</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Batch / Angkatan</label>
-              <input type="text" id="input-batch" value="Batch Desember 2026" required
-                class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">NIK</label>
+            <input type="text" id="input-nik" required placeholder="Masukkan NIK"
+              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium mb-1">Modul Training</label>
-              <select id="input-modul" required
-                class="w-full border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="SOP & K3">SOP & K3</option>
-                <option value="Pengenalan Perusahaan">Pengenalan Perusahaan</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Jenis Tes</label>
-              <select id="input-jenis" required
-                class="w-full border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="Pre-Test">Pre-Test (Sebelum Materi)</option>
-                <option value="Post-Test">Post-Test (Sesudah Materi)</option>
-              </select>
-            </div>
-          </div>
           <button type="submit" id="btn-mulai"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition mt-2">
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition mt-4">
             Mulai Kerjakan Soal
           </button>
         </form>
@@ -191,18 +160,14 @@
         </div>
 
         <!-- Identitas -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl mb-5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl mb-5 text-sm">
           <div>
             <p class="text-[11px] text-slate-400">Nama Lengkap</p>
             <p class="font-bold truncate" id="r-nama">-</p>
           </div>
           <div>
-            <p class="text-[11px] text-slate-400">Divisi</p>
-            <p class="font-semibold" id="r-divisi">-</p>
-          </div>
-          <div>
-            <p class="text-[11px] text-slate-400">Batch / Angkatan</p>
-            <p class="font-semibold" id="r-batch">-</p>
+            <p class="text-[11px] text-slate-400">NIK</p>
+            <p class="font-semibold" id="r-nik">-</p>
           </div>
           <div>
             <p class="text-[11px] text-slate-400">Rata-rata Skor</p>
@@ -215,8 +180,8 @@
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="bg-slate-800 text-white text-left">
-                <th class="p-2.5 rounded-tl-lg">Modul Training</th>
-                <th class="p-2.5">Jenis Tes</th>
+                <th class="p-2.5 rounded-tl-lg">Nama</th>
+                <th class="p-2.5">NIK</th>
                 <th class="p-2.5 text-center">Benar</th>
                 <th class="p-2.5 text-center">Skor</th>
                 <th class="p-2.5 text-center rounded-tr-lg">Status</th>
@@ -354,8 +319,7 @@
 
       if (!nama) {
         document.getElementById('r-nama').textContent = '-';
-        document.getElementById('r-divisi').textContent = '-';
-        document.getElementById('r-batch').textContent = '-';
+        document.getElementById('r-nik').textContent = '-';
         document.getElementById('r-rata').textContent = '-';
         document.getElementById('r-ttd-peserta').textContent = '-';
         tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Pilih nama karyawan di atas untuk menampilkan raport.</td></tr>';
@@ -369,15 +333,14 @@
       const rata = Math.round(riwayat.reduce((acc, d) => acc + d.skor, 0) / riwayat.length);
 
       document.getElementById('r-nama').textContent = terbaru.nama;
-      document.getElementById('r-divisi').textContent = terbaru.divisi;
-      document.getElementById('r-batch').textContent = terbaru.batch;
+      document.getElementById('r-nik').textContent = terbaru.nik || '-';
       document.getElementById('r-rata').textContent = rata;
       document.getElementById('r-ttd-peserta').textContent = terbaru.nama;
 
       tbody.innerHTML = riwayat.map(d => `
         <tr class="hover:bg-slate-50">
-          <td class="p-2.5 font-medium">${d.modul}</td>
-          <td class="p-2.5">${d.jenis_tes}</td>
+          <td class="p-2.5 font-medium">${d.nama}</td>
+          <td class="p-2.5">${d.nik || '-'}</td>
           <td class="p-2.5 text-center">${d.benar} / ${d.total_soal}</td>
           <td class="p-2.5 text-center font-bold">${d.skor}</td>
           <td class="p-2.5 text-center">
@@ -406,16 +369,12 @@
 
       dataPeserta = {
         nama: document.getElementById('input-nama').value.trim(),
-        divisi: document.getElementById('input-divisi').value,
-        batch: document.getElementById('input-batch').value.trim(),
-        modul: document.getElementById('input-modul').value,
-        jenis_tes: document.getElementById('input-jenis').value
+        nik: document.getElementById('input-nik').value.trim()
       };
 
       const { data, error } = await db
         .from('soal')
-        .select('*')
-        .eq('modul', dataPeserta.modul);
+        .select('*');
 
       btn.disabled = false;
       btn.textContent = 'Mulai Kerjakan Soal';
@@ -427,7 +386,7 @@
       }
 
       if (!data || data.length === 0) {
-        errEl.textContent = `Belum ada soal untuk modul "${dataPeserta.modul}" di database.`;
+        errEl.textContent = 'Belum ada soal di database.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -449,8 +408,8 @@
 
       document.getElementById('page-start').classList.add('hidden');
       document.getElementById('page-quiz').classList.remove('hidden');
-      document.getElementById('info-peserta').textContent = `${dataPeserta.nama} (${dataPeserta.divisi})`;
-      document.getElementById('info-tes').textContent = `${dataPeserta.jenis_tes} • ${dataPeserta.modul}`;
+      document.getElementById('info-peserta').textContent = `${dataPeserta.nama}`;
+      document.getElementById('info-tes').textContent = `NIK: ${dataPeserta.nik}`;
 
       const container = document.getElementById('container-soal');
       container.innerHTML = daftarSoal.map((s, idx) => `
@@ -491,10 +450,7 @@
 
       const { error } = await db.from('hasil_training').insert([{
         nama: dataPeserta.nama,
-        divisi: dataPeserta.divisi,
-        batch: dataPeserta.batch,
-        jenis_tes: dataPeserta.jenis_tes,
-        modul: dataPeserta.modul,
+        nik: dataPeserta.nik,
         skor: skor,
         benar: benar,
         total_soal: total_soal,
@@ -513,7 +469,7 @@
 
       document.getElementById('page-quiz').classList.add('hidden');
       document.getElementById('page-result').classList.remove('hidden');
-      document.getElementById('res-info').textContent = `${dataPeserta.nama} • ${dataPeserta.modul} (${dataPeserta.jenis_tes})`;
+      document.getElementById('res-info').textContent = `${dataPeserta.nama} • NIK: ${dataPeserta.nik}`;
       document.getElementById('res-skor').textContent = skor;
       document.getElementById('res-detail').textContent = `Benar ${benar} dari ${total_soal} soal`;
       document.getElementById('res-log-info').textContent = `Tersimpan di Supabase • Total pindah tab tercatat: ${jumlahPindahTab}x`;
