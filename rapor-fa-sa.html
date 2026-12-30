@@ -1,20 +1,258 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evaluation Sheet — Final Assy (Sub Assy) | A5</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
+<meta charset="UTF-8">
+<title>Evaluation Sheet — Final Assy (Sub Assy) | A5</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  @page {
+    size: A5 portrait;
+    margin: 4mm;
+  }
 
+<<<<<<< Updated upstream
     :root {
       --bg-desk: #e5e7eb;
       --ink: #000000;
       --hdr-fill: #ddd9c3;
     }
+=======
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+>>>>>>> Stashed changes
 
+  html, body {
+    background: #e2e8f0;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    color: #000;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Toolbar (hanya tampil di layar, hilang saat print) */
+  .no-print {
+    width: 148mm;
+    margin: 10px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .btn-print {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .btn-print:hover { background: #1d4ed8; }
+  .btn-back {
+    background: #334155;
+    color: #fff;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    text-decoration: none;
+  }
+
+  /* Lembar A5 portrait (148mm x 210mm) — 1 halaman persis sheet SA FA.xlsx */
+  .a5-sheet {
+    width: 148mm;
+    height: 210mm;
+    margin: 0 auto 14px auto;
+    background: #fff;
+    padding: 4mm;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    overflow: hidden;
+  }
+
+  /* Grid 15 kolom (A–O) persis Excel FA.xlsx sheet SA */
+  table.sa-grid {
+    width: 100%;
+    height: 199mm;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 0.75pt solid #000; /* Bingkai luar penuh A1:O69 */
+    background: #fff;
+  }
+
+  table.sa-grid td {
+    padding: 0 2px;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-size: 5.0pt;
+    line-height: 1.05;
+    vertical-align: middle;
+    color: #000;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Border sel persis Excel (thin = 0.55pt) */
+  .b   { border: 0.55pt solid #000; }
+  .bt  { border-top: 0.55pt solid #000; }
+  .bb  { border-bottom: 0.55pt solid #000; }
+  .bl  { border-left: 0.55pt solid #000; }
+  .br  { border-right: 0.55pt solid #000; }
+
+  /* Fill asli FA.xlsx (theme lt2 #EEECE1 tint -10%) */
+  .fill { background: #d6d4cb; }
+
+  /* Helper teks */
+  .bold { font-weight: 700; }
+  .tc   { text-align: center; }
+  .tl   { text-align: left; }
+  .tr   { text-align: right; }
+  .wrap { white-space: normal !important; line-height: 1.08; }
+
+  /* Kop perusahaan & identitas */
+  .company-title {
+    font-family: Cambria, Georgia, "Times New Roman", serif !important;
+    font-size: 5.15pt !important;
+    font-weight: 700;
+    padding-left: 2.5px !important;
+  }
+  .company-sub {
+    font-size: 4.4pt !important;
+    font-style: italic;
+    font-weight: 400;
+    padding-left: 2.5px !important;
+  }
+  .company-sec {
+    font-size: 5.3pt !important;
+    font-weight: 700;
+    padding-left: 2.5px !important;
+  }
+  .meta-label { font-size: 4.5pt !important; font-weight: 400; padding-left: 2.5px !important; }
+  .meta-colon { font-size: 5.2pt !important; font-weight: 700; text-align: center; padding: 0 !important; }
+  .meta-val   { font-size: 5.4pt !important; font-weight: 400; padding-left: 3px !important; }
+  .batch-hdr  { font-size: 5.8pt !important; font-weight: 400; text-align: center; }
+  .batch-val  { font-size: 10.5pt !important; font-weight: 700; text-align: center; }
+
+  /* Judul utama & section */
+  .main-title { font-size: 6.2pt !important; font-weight: 700; padding-left: 2px !important; }
+  .sec-title  { font-size: 6.6pt !important; font-weight: 700; padding-left: 2px !important; }
+
+  /* Header tabel */
+  .th-a   { font-size: 4.7pt !important; font-weight: 700; text-align: center; }
+  .th-b   { font-size: 5.5pt !important; font-weight: 700; text-align: center; }
+  .th-b-r { font-size: 5.4pt !important; font-weight: 400; text-align: center; }
+  .th-c   { font-size: 5.5pt !important; font-weight: 400; text-align: center; }
+  .th-d   { font-size: 4.4pt !important; font-weight: 400; text-align: center; padding: 0 1px !important; }
+  .th-d-b { font-size: 4.5pt !important; font-weight: 700; text-align: center; }
+
+  /* Isi item & nilai */
+  .item-txt { font-size: 5.1pt !important; font-weight: 400; padding-left: 2.5px !important; }
+  .item-sm  { font-size: 4.35pt !important; font-weight: 400; padding-left: 2px !important; }
+  .item-j   { font-size: 4.65pt !important; font-weight: 400; padding-left: 2.5px !important; }
+  .dash     { font-size: 8.0pt !important; font-weight: 400; text-align: center; }
+  .val-num  { font-size: 5.8pt !important; font-weight: 700; text-align: center; }
+  .val-big  { font-size: 8.5pt !important; font-weight: 700; text-align: center; }
+
+  /* Sel teks vertikal (SVG agar 100% konsisten di Chrome, Firefox, Edge & PDF) */
+  .v-cell {
+    padding: 0 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+  .v-svg {
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Highlight kolom aktif Judgement Standard */
+  .std-active {
+    background: #fef08a !important;
+    outline: 0.9pt solid #000;
+    outline-offset: -0.9pt;
+  }
+
+  /* Lingkaran A / B pada baris Kategori Kelulusan */
+  .ab-box {
+    text-align: center;
+    font-size: 5.8pt;
+    font-weight: 400;
+  }
+  .ab-opt {
+    display: inline-block;
+    width: 11pt;
+    height: 11pt;
+    line-height: 10pt;
+    text-align: center;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .ab-opt.circled {
+    border: 0.9pt solid #dc2626;
+    color: #dc2626;
+    font-weight: 700;
+  }
+
+  /* Kotak tanda tangan APPROVED / CHEKED (posisi persis camera-tool $AK$62:$AN$67 di L63:O68) */
+  .sig-box {
+    width: 100%;
+    height: 44pt;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 0.55pt solid #000;
+  }
+  .sig-box td {
+    border: 0.55pt solid #000;
+    text-align: center;
+    vertical-align: middle;
+    padding: 0;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    font-weight: 400;
+  }
+  .sig-hdr  { font-size: 5.0pt !important; height: 9.5pt; }
+  .sig-sp   { height: 24pt; }
+  .sig-name { font-size: 5.8pt !important; height: 10.5pt; }
+
+  /* Tinggi baris — total ~552pt (< 572pt tinggi cetak A5 portrait, dijamin 1 lembar) */
+  .r-hdr   { height: 8.6pt; }
+  .r-title { height: 7.4pt; }
+  .r-sec   { height: 8.2pt; }
+  .r-sec-c { height: 9.8pt; }
+  .r-th-a  { height: 7.4pt; }
+  .r-it-a  { height: 6.7pt; }
+  .r-avg   { height: 7.6pt; }
+  .r-sp20  { height: 4.8pt; }
+  .r-sp21  { height: 5.0pt; }
+  .r-std-h { height: 7.6pt; }
+  .r-std-v { height: 10.0pt; }
+  .r-sp27  { height: 5.6pt; }
+  .r-b-h   { height: 6.8pt; }
+  .r-b-v   { height: 10.4pt; }
+  .r-b-sp  { height: 4.4pt; }
+  .r-c-h1  { height: 10.0pt; }
+  .r-c-h2  { height: 6.2pt; }
+  .r-c-it  { height: 6.9pt; }
+  .r-sp45  { height: 5.6pt; }
+  .r-d-h   { height: 10.0pt; }
+  .r-d-it  { height: 8.4pt; }
+  .r-sp53  { height: 5.4pt; }
+  .r-j-h   { height: 9.8pt; }
+  .r-j-it  { height: 7.6pt; }
+  .r-j-tot { height: 10.2pt; }
+  .r-sp63  { height: 7.5pt; }
+  .r-st-it { height: 8.2pt; }
+  .r-rev   { height: 7.0pt; }
+
+  @media print {
     html, body {
+<<<<<<< Updated upstream
       margin: 0;
       padding: 0;
       font-family: Calibri, Carlito, Arial, sans-serif;
@@ -286,47 +524,61 @@
       <button type="button" id="btn-reset" class="p-link danger">Kosongkan isian</button>
     </div>
   </aside>
+=======
+      width: 148mm;
+      height: 210mm;
+      background: #fff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .no-print { display: none !important; }
+    .a5-sheet {
+      width: 140mm !important;
+      height: 202mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+    table.sa-grid {
+      width: 140mm !important;
+      height: 201mm !important;
+    }
+  }
+</style>
+</head>
+<body>
+>>>>>>> Stashed changes
 
-  <main class="workspace">
-    <div id="sheet-zoom-wrap" class="sheet-zoom-wrap">
-      <section class="a5-sheet" id="rapor-sheet">
-        <table class="top-header-tbl">
-          <colgroup>
-            <col style="width: 39%;" /><col style="width: 11%;" /><col style="width: 24%;" /><col style="width: 2.2%;" /><col style="width: 23.8%;" />
-          </colgroup>
-          <tbody>
-            <tr>
-              <td rowspan="5" class="company-cell">
-                <div class="company-name">PT JATIM AUTOCOMP INDONESIA</div>
-                <div class="company-sub">WIRING HARNESS MANUFACTURER</div>
-                <div class="company-sec">TRAINING SECTION</div>
-              </td>
-              <td class="batch-title">BATCH</td>
-              <td class="meta-lbl">NAMA</td><td class="meta-colon">:</td>
-              <td class="meta-val"><input type="text" id="meta-nama" class="cell-input left sm" /></td>
-            </tr>
-            <tr>
-              <td rowspan="4" class="batch-body"><input type="text" id="meta-batch" class="cell-input center lg" /></td>
-              <td class="meta-lbl">NIM</td><td class="meta-colon">:</td>
-              <td class="meta-val"><input type="text" id="meta-nim" class="cell-input left sm" /></td>
-            </tr>
-            <tr>
-              <td class="meta-lbl">NIK</td><td class="meta-colon">:</td>
-              <td class="meta-val"><input type="text" id="meta-nik" class="cell-input left sm" /></td>
-            </tr>
-            <tr>
-              <td class="meta-lbl">TGL TRAINING</td><td class="meta-colon">:</td>
-              <td class="meta-val" id="meta-tgl-training" style="font-size:5.3pt; font-weight:700;"></td>
-            </tr>
-            <tr>
-              <td class="meta-lbl" style="font-size:4.5pt;">PROSES TEMPORARY LICENSE</td><td class="meta-colon">:</td>
-              <td class="meta-val"><input type="text" id="meta-proses" class="cell-input left sm" value="SUBA" /></td>
-            </tr>
-          </tbody>
-        </table>
+<div class="no-print">
+  <a href="trainer.html" class="btn-back">&larr; Kembali</a>
+  <span id="status-txt">Menyiapkan Evaluation Sheet (SA)...</span>
+  <button class="btn-print" onclick="window.print()">Cetak A5 (1 Lembar)</button>
+</div>
 
-        <div class="sheet-title">EVALUATION SHEET FOR TEMPORARY LICENSE - NEW OPERATOR</div>
+<div class="a5-sheet">
+  <table class="sa-grid">
+    <!-- Proporsi 15 kolom (A–O) persis lebar kolom Excel FA.xlsx sheet SA -->
+    <colgroup>
+      <col style="width:0.874%">  <!-- A -->
+      <col style="width:5.550%">  <!-- B (+0.3% agar PROSES/SUB ASSY lega) -->
+      <col style="width:5.030%">  <!-- C -->
+      <col style="width:13.851%"> <!-- D -->
+      <col style="width:4.450%">  <!-- E (+0.8% agar item D4/D5 & rekap tidak terpotong) -->
+      <col style="width:6.630%">  <!-- F -->
+      <col style="width:6.652%">  <!-- G -->
+      <col style="width:4.153%">  <!-- H -->
+      <col style="width:6.745%">  <!-- I -->
+      <col style="width:6.745%">  <!-- J -->
+      <col style="width:7.045%">  <!-- K -->
+      <col style="width:7.045%">  <!-- L -->
+      <col style="width:7.045%">  <!-- M -->
+      <col style="width:6.852%">  <!-- N -->
+      <col style="width:11.333%"> <!-- O -->
+    </colgroup>
 
+<<<<<<< Updated upstream
         <div class="sec-title" style="margin-top:0.5mm;">A. JUDGEMENT UNTUK TEST TULIS</div>
         <table class="form-tbl outer-box tbl-a">
           <colgroup>
@@ -376,219 +628,432 @@
             </tr>
           </tbody>
         </table>
+=======
+    <tbody>
+      <!-- R1–R5: Kop Perusahaan, BATCH, Identitas Operator -->
+      <tr class="r-hdr">
+        <td colspan="4" class="company-title bt br">PT JATIM AUTOCOMP INDONESIA</td>
+        <td colspan="2" class="batch-hdr b">BATCH</td>
+        <td colspan="4" class="meta-label b">NAMA</td>
+        <td class="meta-colon b">:</td>
+        <td colspan="4" class="meta-val b" id="out-nama"></td>
+      </tr>
+      <tr class="r-hdr">
+        <td colspan="4" class="company-sub br">WIRING HARNESS MANUFACTURER</td>
+        <td colspan="2" rowspan="4" class="batch-val b" id="out-batch"></td>
+        <td colspan="4" class="meta-label b">NIM</td>
+        <td class="meta-colon b">:</td>
+        <td colspan="4" class="meta-val b" id="out-nim"></td>
+      </tr>
+      <tr class="r-hdr">
+        <td colspan="4" class="company-sec br">TRAINING SECTION</td>
+        <td colspan="4" class="meta-label b">NIK</td>
+        <td class="meta-colon b">:</td>
+        <td colspan="4" class="meta-val b" id="out-nik"></td>
+      </tr>
+      <tr class="r-hdr">
+        <td colspan="4" class="br"></td>
+        <td colspan="4" class="meta-label b">TGL TRAINING</td>
+        <td class="meta-colon b">:</td>
+        <td colspan="4" class="meta-val b" id="out-tgl"></td>
+      </tr>
+      <tr class="r-hdr">
+        <td colspan="4" class="bb br"></td>
+        <td colspan="4" class="meta-label b">PROSES TEMPORARY LICENSE</td>
+        <td class="meta-colon b">:</td>
+        <td colspan="4" class="meta-val b" id="out-proses" style="font-size:6.0pt !important;">SUBA</td>
+      </tr>
+>>>>>>> Stashed changes
 
-        <div class="sec-title">JUDGEMENT STANDARD</div>
-        <table class="form-tbl outer-box tbl-std">
-          <colgroup>
-            <col style="width: 30%;" /><col style="width: 10%;" /><col style="width: 10%;" /><col style="width: 10%;" /><col style="width: 10%;" /><col style="width: 9%;" /><col style="width: 21%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="hdr-bg">NILAI TEST TULIS RATA - RATA</th>
-              <th id="std-h-0" class="std-bracket-cell hdr-bg">95.1 - 100</th>
-              <th id="std-h-1" class="std-bracket-cell hdr-bg">90.1 - 95</th>
-              <th id="std-h-2" class="std-bracket-cell hdr-bg">85.1 - 90</th>
-              <th id="std-h-3" class="std-bracket-cell hdr-bg">80.0 - 85</th>
-              <th id="std-h-4" class="std-bracket-cell hdr-bg">&lt;80.0</th>
-              <th class="hdr-bg" style="font-size:4.75pt;">TOTAL DEDUCTION<br />POINT (A)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="c b" style="font-size:5.4pt;">DEDUCTION POINT</td>
-              <td id="std-v-0" class="std-bracket-val">0</td>
-              <td id="std-v-1" class="std-bracket-val">-1</td>
-              <td id="std-v-2" class="std-bracket-val">-2</td>
-              <td id="std-v-3" class="std-bracket-val">-5</td>
-              <td id="std-v-4" class="std-bracket-val">-10</td>
-              <td id="total-deduct-a" class="c b" style="font-size:7pt;"></td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- R6: Judul Utama -->
+      <tr class="r-title">
+        <td colspan="15" class="main-title">EVALUATION SHEET FOR TEMPORARY LICENSE - NEW OPERATOR</td>
+      </tr>
 
-        <div class="sec-title">B. JUDGEMENT UNTUK KECEPATAN KERJA</div>
-        <table class="form-tbl outer-box tbl-b">
-          <colgroup>
-            <col style="width: 11%;" /><col style="width: 16%;" /><col style="width: 8.6%;" /><col style="width: 8.6%;" /><col style="width: 8.6%;" /><col style="width: 26.2%;" /><col style="width: 21%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="hdr-bg">FINAL<br />ASSY</th>
-              <th class="hdr-bg">TARGET C.T</th>
-              <th class="hdr-bg">TEST 1<br /><span style="font-size:4.4pt;">( MIN )</span></th>
-              <th class="hdr-bg">TEST 2<br /><span style="font-size:4.4pt;">( MIN )</span></th>
-              <th class="hdr-bg">TEST 3<br /><span style="font-size:4.4pt;">( MIN )</span></th>
-              <th class="hdr-bg">DEDUCTION<br />POINT (B)</th>
-              <th class="hdr-bg">TOTAL DEDUCTION<br />POINT (B)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="c" style="font-size:5.1pt;">SUB ASSY</td>
-              <td class="c b" style="padding:0;"><input type="number" step="0.1" id="target-ct" value="144" class="cell-input center" /></td>
-              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" id="ct-test-1" class="cell-input center" /></td>
-              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" id="ct-test-2" class="cell-input center" /></td>
-              <td class="c" style="padding:0;"><input type="number" step="0.1" min="0" id="ct-test-3" class="cell-input center" /></td>
-              <td class="c" style="padding:0;"><input type="number" step="1" max="0" id="deduct-b-input" class="cell-input center" placeholder="0" /></td>
-              <td id="total-deduct-b" class="c b" style="font-size:6.8pt;">0</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- R7: Judul Bagian A -->
+      <tr class="r-sec">
+        <td colspan="15" class="sec-title">A. JUDGEMENT UNTUK TEST TULIS</td>
+      </tr>
 
-        <div class="sec-title">C. JUDGEMENT UNTUK KUALITAS KERJA</div>
-        <table class="form-tbl outer-box tbl-c">
-          <colgroup>
-            <col style="width: 6.5%;" /><col style="width: 46.3%;" /><col style="width: 13.1%;" /><col style="width: 13.1%;" /><col style="width: 21%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="hdr-bg" style="font-size:4.2pt; padding:0;">PROS<br />ES</th>
-              <th class="hdr-bg">JENIS KESALAHAN</th>
-              <th class="hdr-bg">FATAL<br />( -5 )</th>
-              <th class="hdr-bg">JML KESALAHAN<br /><span style="font-size:4.4pt;">( n )</span></th>
-              <th class="hdr-bg">TOTAL DEDUCTION<br />POINT (C)</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-kualitas"></tbody>
-        </table>
+      <!-- R8–R9: Header Tabel A (putih persis Excel) -->
+      <tr class="r-th-a">
+        <td></td>
+        <td colspan="2" rowspan="2" class="th-a b">NO</td>
+        <td colspan="3" rowspan="2" class="th-a b">JENIS TES TULIS</td>
+        <td colspan="2" class="th-a bt bl br">NILAI</td>
+        <td colspan="2" rowspan="2" class="th-a b">NO</td>
+        <td colspan="4" rowspan="2" class="th-a b">JENIS TES TULIS</td>
+        <td class="th-a bt bl br">NILAI</td>
+      </tr>
+      <tr class="r-th-a">
+        <td></td>
+        <td colspan="2" class="th-a bb bl br" style="font-size:4.3pt !important;">( @ MIN = 80 )</td>
+        <td class="th-a bb bl br" style="font-size:4.3pt !important;">( @ MIN = 80 )</td>
+      </tr>
 
-        <div class="sec-title" style="font-size:5.75pt;">D. JUDGEMENT UNTUK KETAATAN TERHADAP PROSEDUR KERJA &amp; PEMAHAMAN POINT PENTING</div>
-        <table class="form-tbl outer-box tbl-d">
-          <colgroup>
-            <col style="width: 6.5%;" /><col style="width: 30.5%;" /><col style="width: 6.8%;" /><col style="width: 28.4%;" /><col style="width: 6.8%;" /><col style="width: 21%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="hdr-bg" style="font-size:4.2pt; padding:0;">PROSES</th>
-              <th class="hdr-bg">PROSEDUR KERJA</th>
-              <th class="hdr-bg">-1</th>
-              <th class="hdr-bg">POINT PENTING</th>
-              <th class="hdr-bg">-3</th>
-              <th class="hdr-bg" style="font-size:4.25pt;">TOTAL DEDUCTION<br />POINT (D)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td rowspan="5" class="vert-cell"><span class="vert-text compact">SUB ASSY</span></td>
-              <td class="l" contenteditable="true" spellcheck="false">1. CARA BACA SAKIHAME</td>
-              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="0"></td>
-              <td class="l" contenteditable="true" spellcheck="false">1. LAKUKAN SELF CEK</td>
-              <td class="toggle-cell key-toggle" data-val="-3" data-idx="0"></td>
-              <td rowspan="5" id="total-deduct-d" class="c b" style="font-size:7pt;">0</td>
-            </tr>
-            <tr>
-              <td class="l" contenteditable="true" spellcheck="false">2. CARA INSERT CIRCUIT</td>
-              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="1"></td>
-              <td class="l" contenteditable="true" spellcheck="false">2.PERHATIKAN INST. KANBAN</td>
-              <td class="toggle-cell key-toggle" data-val="-3" data-idx="1"></td>
-            </tr>
-            <tr>
-              <td class="l" contenteditable="true" spellcheck="false">3. CARA MELAKUKAN CEK GATA</td>
-              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="2"></td>
-              <td class="l"></td><td></td>
-            </tr>
-            <tr>
-              <td class="l" contenteditable="true" spellcheck="false">4. CARA MELAKUKAN PROSES SPACER</td>
-              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="3"></td>
-              <td class="l"></td><td></td>
-            </tr>
-            <tr>
-              <td class="l" contenteditable="true" spellcheck="false">5. CARA MELETAKKAN CIRCUIT PADA SAO</td>
-              <td class="toggle-cell proc-toggle" data-val="-1" data-idx="4"></td>
-              <td class="l"></td><td></td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- R10–R17: Isi Tabel A (8 item, 2 kolom kiri-kanan) -->
+      <tr class="r-it-a">
+        <td></td>
+        <td rowspan="8" class="v-cell b">
+          <svg class="v-svg" width="14" height="58" viewBox="0 0 14 58">
+            <text x="7" y="29" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 7 29)" font-family="Calibri, Arial, sans-serif" font-size="8.2" fill="#000">FINAL ASSY</text>
+          </svg>
+        </td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">1</td>
+        <td colspan="3" rowspan="2" class="item-txt b">GENERAL TES</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="out-t1"></td>
+        <td rowspan="8" class="v-cell b">
+          <svg class="v-svg" width="14" height="58" viewBox="0 0 14 58">
+            <text x="7" y="29" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 7 29)" font-family="Calibri, Arial, sans-serif" font-size="8.2" fill="#000">FINAL ASSY</text>
+          </svg>
+        </td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">5</td>
+        <td colspan="4" rowspan="2" class="item-txt b">SETTING</td>
+        <td rowspan="2" class="dash b">-</td>
+      </tr>
+      <tr class="r-it-a"><td></td></tr>
 
-        <div class="bottom-grid">
-          <div class="bottom-left">
-            <div class="sec-title" style="margin-top:0.2mm; font-size:5.85pt;">JUDGEMENT KELULUSAN OPERATOR</div>
-            <table class="form-tbl outer-box tbl-kelulusan">
-              <colgroup><col style="width: 67%;" /><col style="width: 33%;" /></colgroup>
-              <thead>
-                <tr>
-                  <th rowspan="2" class="hdr-bg" style="background:#fff; font-size:5pt;">FAKTOR PENILAIAN</th>
-                  <th class="hdr-bg" style="background:#fff; font-size:4.4pt;">TOTAL DEDUCTION POINT</th>
-                </tr>
-                <tr><th class="hdr-bg" style="background:#fff; font-size:4.6pt;">SUB ASSY</th></tr>
-              </thead>
-              <tbody>
-                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span>1. TES TULIS RATA - RATA</span><span class="b">(A)</span></span></td><td id="sum-a" class="c b">0</td></tr>
-                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span>2. KECEPATAN KERJA</span><span class="b">(B)</span></span></td><td id="sum-b" class="c b">0</td></tr>
-                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span>3. KUALITAS KERJA</span><span class="b">(C)</span></span></td><td id="sum-c" class="c b">0</td></tr>
-                <tr><td class="l"><span style="display:flex; justify-content:space-between; padding-right:1mm;"><span style="font-size:4.65pt;">4. PROSEDUR KERJA DAN POINT PENTING</span><span class="b">(D)</span></span></td><td id="sum-d" class="c b">0</td></tr>
-                <tr><td class="l b" style="font-size:4.9pt;">TOTAL NILAI = 100 + ( A ) + ( B ) + ( C ) + ( D )</td><td id="final-total-nilai" class="c b" style="font-size:6.2pt;">100</td></tr>
-                <tr>
-                  <td class="l b" style="font-size:4.9pt;">KATEGORI KELULUSAN</td>
-                  <td class="c">
-                    <span class="grade-wrap">
-                      <span id="grade-a" class="grade-item circled">A</span>
-                      <span style="font-size:5pt; font-weight:700;">/</span>
-                      <span id="grade-b" class="grade-item">B</span>
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+      <tr class="r-it-a">
+        <td></td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">2</td>
+        <td colspan="3" rowspan="2" class="item-txt b">TEST IDENTIFIKASI WIRE</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="out-t2"></td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">6</td>
+        <td colspan="4" rowspan="2" class="item-txt b">TAPING</td>
+        <td rowspan="2" class="dash b">-</td>
+      </tr>
+      <tr class="r-it-a"><td></td></tr>
 
-            <div class="sec-title" style="margin-top:1.7mm; font-size:5.75pt;">STANDART TOTAL NILAI &amp; KATEGORI KELULUSAN</div>
-            <table class="form-tbl outer-box tbl-std-nilai" style="width: 55mm;">
-              <colgroup><col style="width: 31%;" /><col style="width: 49%;" /><col style="width: 20%;" /></colgroup>
-              <thead><tr><th class="b">TOTAL NILAI</th><th class="b">KATEGORI KELULUSAN</th><th class="b">KODE</th></tr></thead>
-              <tbody>
-                <tr><td class="c">80.0 - 100</td><td class="c b">LULUS</td><td class="c b">A</td></tr>
-                <tr><td class="c">&lt; 80</td><td class="c b">TIDAK LULUS</td><td class="c b">B</td></tr>
-              </tbody>
-            </table>
-          </div>
+      <tr class="r-it-a">
+        <td></td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">3</td>
+        <td colspan="3" rowspan="2" class="item-txt b">TEST IDENTIFIKASI MATERIAL</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="out-t3"></td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">7</td>
+        <td colspan="4" rowspan="2" class="item-txt b wrap">TES DEFECT SUB ASSY / SETTING</td>
+        <td rowspan="2" class="val-num b" id="out-t7"></td>
+      </tr>
+      <tr class="r-it-a"><td></td></tr>
 
-          <div class="bottom-right">
-            <table class="sig-tbl">
-              <thead><tr><th>APPROVED</th><th>CHECKED</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="sig-box-td" id="sig-slot-approved">
-                    <img id="sig-img-approved" class="sig-img" alt="TTD Approved" style="display:none;" />
-                    <span id="sig-ph-approved" class="sig-placeholder">Klik untuk TTD</span>
-                  </td>
-                  <td class="sig-box-td" id="sig-slot-checked">
-                    <img id="sig-img-checked" class="sig-img" alt="TTD Checked" style="display:none;" />
-                    <span id="sig-ph-checked" class="sig-placeholder">Klik untuk TTD</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="sig-name-td"><input type="text" id="sig-name-approved" class="cell-input center sm" value="WWI" /></td>
-                  <td class="sig-name-td"><input type="text" id="sig-name-checked" class="cell-input center sm" value="NUR" /></td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="doc-code" contenteditable="true" spellcheck="false">REV.12</div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
+      <tr class="r-it-a">
+        <td></td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">4</td>
+        <td colspan="3" rowspan="2" class="item-txt b">SUB ASSY</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="out-t4"></td>
+        <td rowspan="2" class="tc b" style="font-size:5.1pt;">8</td>
+        <td colspan="4" rowspan="2" class="item-txt b">TES DEFECT TAPING</td>
+        <td rowspan="2" class="dash b">-</td>
+      </tr>
+      <tr class="r-it-a"><td></td></tr>
 
-  <div id="modal-sig" class="modal-backdrop no-print" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modal-sig-title">Tanda Tangan Digital</h3>
-        <button type="button" class="modal-close" id="btn-sig-close">&times;</button>
-      </div>
-      <div class="sig-canvas-wrap"><canvas id="sig-modal-canvas"></canvas></div>
-      <div class="modal-actions">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <label class="m-btn">Upload Gambar<input type="file" id="sig-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;" /></label>
-          <button type="button" id="btn-sig-clear" class="m-btn danger">Hapus</button>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" id="btn-sig-cancel" class="m-btn">Batal</button>
-          <button type="button" id="btn-sig-save" class="m-btn primary">Simpan TTD</button>
-        </div>
-      </div>
-    </div>
-  </div>
+      <!-- R18–R19: Rata-rata (B18:N19 abu-abu krem, O18:O19 putih terpisah persis Excel!) -->
+      <tr class="r-avg">
+        <td></td>
+        <td colspan="13" rowspan="2" class="fill bold tc b" style="font-size:5.8pt;">NILAI TEST TULIS RATA - RATA = TOTAL NILAI / n</td>
+        <td rowspan="2" class="val-num b" id="out-avg"></td>
+      </tr>
+      <tr class="r-avg"><td></td></tr>
 
+      <!-- R20–R21: Spasi kosong -->
+      <tr class="r-sp20"><td colspan="15"></td></tr>
+      <tr class="r-sp21"><td colspan="15"></td></tr>
+
+      <!-- R22: Judgement Standard -->
+      <tr class="r-sec">
+        <td colspan="15" class="sec-title">JUDGEMENT STANDARD</td>
+      </tr>
+
+      <!-- R23–R24: Header Judgement Standard -->
+      <tr class="r-std-h">
+        <td></td>
+        <td colspan="3" rowspan="2" class="fill bold tc b" style="font-size:5.0pt;">NILAI TEST TULIS RATA - RATA</td>
+        <td colspan="2" rowspan="2" class="fill tc b" style="font-size:5.0pt;">95.1 - 100</td>
+        <td rowspan="2" class="fill tc b" style="font-size:4.9pt;">90.1 - 95</td>
+        <td colspan="2" rowspan="2" class="fill tc b" style="font-size:5.0pt;">85.1 - 90</td>
+        <td colspan="2" rowspan="2" class="fill tc b" style="font-size:5.0pt;">80.0 - 85</td>
+        <td colspan="2" rowspan="2" class="fill tc b" style="font-size:5.0pt;">&lt;80.0</td>
+        <td colspan="2" rowspan="2" class="fill bold tc b wrap" style="font-size:4.8pt;">TOTAL DEDUCTION POINT (A)</td>
+      </tr>
+      <tr class="r-std-h"><td></td></tr>
+
+      <!-- R25–R26: Nilai Deduction Point (putih persis Excel) -->
+      <tr class="r-std-v">
+        <td></td>
+        <td colspan="3" rowspan="2" class="bold tc b" style="font-size:5.0pt;">DEDUCTION POINT</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="std-a-0">0</td>
+        <td rowspan="2" class="val-num b" id="std-a-1">-1</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="std-a-2">-2</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="std-a-5">-5</td>
+        <td colspan="2" rowspan="2" class="val-num b" id="std-a-10">-10</td>
+        <td colspan="2" rowspan="2" class="val-big b" id="out-ded-a"></td>
+      </tr>
+      <tr class="r-std-v"><td></td></tr>
+
+      <!-- R27: Spasi -->
+      <tr class="r-sp27"><td colspan="15"></td></tr>
+
+      <!-- R28: Bagian B -->
+      <tr class="r-sec">
+        <td colspan="15" class="sec-title">B. JUDGEMENT UNTUK KECEPATAN KERJA</td>
+      </tr>
+
+      <!-- R29–R30: Header Tabel B (E30:I30 putih persis Excel!) -->
+      <tr class="r-b-h">
+        <td></td>
+        <td colspan="2" rowspan="2" class="fill th-b b wrap">FINAL ASSY</td>
+        <td rowspan="2" class="fill th-b b wrap">TARGET C.T</td>
+        <td colspan="2" class="fill th-b-r b">TEST 1</td>
+        <td class="fill th-b-r b">TEST 2</td>
+        <td colspan="2" class="fill th-b-r b">TEST 3</td>
+        <td colspan="4" rowspan="2" class="fill th-b b wrap">DEDUCTION POINT (B)</td>
+        <td colspan="2" rowspan="2" class="fill th-b b wrap">TOTAL DEDUCTION POINT (B)</td>
+      </tr>
+      <tr class="r-b-h">
+        <td></td>
+        <td colspan="2" class="th-b-r b">( MIN )</td>
+        <td class="th-b-r b">( MIN )</td>
+        <td colspan="2" class="th-b-r b">( MIN )</td>
+      </tr>
+
+      <!-- R31: Baris Data B -->
+      <tr class="r-b-v">
+        <td></td>
+        <td colspan="2" class="item-txt b">SUB ASSY</td>
+        <td class="tc b" style="font-size:5.2pt;">144</td>
+        <td colspan="2" class="val-num b" id="out-ct1"></td>
+        <td class="val-num b" id="out-ct2"></td>
+        <td colspan="2" class="val-num b" id="out-ct3"></td>
+        <td colspan="4" class="val-num b" id="out-ded-b"></td>
+        <td colspan="2" class="val-big b" id="out-tot-b"></td>
+      </tr>
+
+      <!-- R32: Spasi tipis persis Excel -->
+      <tr class="r-b-sp"><td colspan="15"></td></tr>
+
+      <!-- R33: Bagian C -->
+      <tr class="r-sec-c">
+        <td colspan="15" class="sec-title">C. JUDGEMENT UNTUK KUALITAS KERJA</td>
+      </tr>
+
+      <!-- R34–R35: Header Tabel C -->
+      <tr class="r-c-h1">
+        <td></td>
+        <td rowspan="2" class="fill th-c b wrap" style="font-size:4.6pt !important;">PROSES</td>
+        <td colspan="5" rowspan="2" class="fill th-c b">JENIS KESALAHAN</td>
+        <td colspan="3" class="fill th-c bt bl br">FATAL</td>
+        <td colspan="3" class="fill th-c bt bl br">JML KESALAHAN</td>
+        <td colspan="2" rowspan="2" class="fill th-b b wrap">TOTAL DEDUCTION POINT (C)</td>
+      </tr>
+      <tr class="r-c-h2">
+        <td></td>
+        <td colspan="3" class="fill th-c bb bl br">( -5 )</td>
+        <td colspan="3" class="fill th-c bb bl br">( n )</td>
+      </tr>
+
+      <!-- R36–R44: 9 Jenis Kesalahan Kualitas Kerja -->
+      <tr class="r-c-it">
+        <td></td>
+        <td rowspan="9" class="v-cell b">
+          <svg class="v-svg" width="14" height="62" viewBox="0 0 14 62">
+            <text x="7" y="31" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 7 31)" font-family="Calibri, Arial, sans-serif" font-size="7.2" fill="#000">SUB ASSY</text>
+          </svg>
+        </td>
+        <td colspan="5" class="item-txt b">TPO</td>
+        <td colspan="3" class="val-num b" id="out-c-val-0"></td>
+        <td colspan="3" class="val-num b" id="out-c-n-0"></td>
+        <td colspan="2" rowspan="9" class="val-big b" id="out-tot-c"></td>
+      </tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">CROSS CCT</td><td colspan="3" class="val-num b" id="out-c-val-1"></td><td colspan="3" class="val-num b" id="out-c-n-1"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">WRONG CAVITY</td><td colspan="3" class="val-num b" id="out-c-val-2"></td><td colspan="3" class="val-num b" id="out-c-n-2"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">MISSING CCT</td><td colspan="3" class="val-num b" id="out-c-val-3"></td><td colspan="3" class="val-num b" id="out-c-n-3"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">MISSING SPACER</td><td colspan="3" class="val-num b" id="out-c-val-4"></td><td colspan="3" class="val-num b" id="out-c-n-4"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">CIRCUIT OVER</td><td colspan="3" class="val-num b" id="out-c-val-5"></td><td colspan="3" class="val-num b" id="out-c-n-5"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">WRONG CCT</td><td colspan="3" class="val-num b" id="out-c-val-6"></td><td colspan="3" class="val-num b" id="out-c-n-6"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">MISSING INSERT</td><td colspan="3" class="val-num b" id="out-c-val-7"></td><td colspan="3" class="val-num b" id="out-c-n-7"></td></tr>
+      <tr class="r-c-it"><td></td><td colspan="5" class="item-txt b">MISSING PART</td><td colspan="3" class="val-num b" id="out-c-val-8"></td><td colspan="3" class="val-num b" id="out-c-n-8"></td></tr>
+
+      <!-- R45: Spasi -->
+      <tr class="r-sp45"><td colspan="15"></td></tr>
+
+      <!-- R46: Bagian D -->
+      <tr class="r-sec">
+        <td colspan="15" class="sec-title" style="font-size:5.7pt !important;">D. JUDGEMENT UNTUK KETAATAN TERHADAP PROSEDUR KERJA &amp; PEMAHAMAN POINT PENTING</td>
+      </tr>
+
+      <!-- R47: Header Tabel D -->
+      <tr class="r-d-h">
+        <td></td>
+        <td class="fill th-d b">PROSES</td>
+        <td colspan="3" class="fill th-d b">PROSEDUR KERJA</td>
+        <td colspan="2" class="fill th-d b">-1</td>
+        <td colspan="4" class="fill th-d b">POINT PENTING</td>
+        <td colspan="2" class="fill th-d b">-3</td>
+        <td colspan="2" class="fill th-d-b b wrap">TOTAL DEDUCTION POINT (D)</td>
+      </tr>
+
+      <!-- R48–R52: 5 Prosedur Kerja & 2 Point Penting (+3 sel kosong ber-border persis Excel) -->
+      <tr class="r-d-it">
+        <td></td>
+        <td rowspan="5" class="v-cell b">
+          <svg class="v-svg" width="14" height="40" viewBox="0 0 14 40">
+            <text x="7" y="20" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 7 20)" font-family="Calibri, Arial, sans-serif" font-size="5.6" fill="#000">SUB ASSY</text>
+          </svg>
+        </td>
+        <td colspan="3" class="item-sm b">1. CARA BACA SAKIHAME</td>
+        <td colspan="2" class="val-num b" id="out-dp-0"></td>
+        <td colspan="4" class="item-sm b">1. LAKUKAN SELF CEK</td>
+        <td colspan="2" class="val-num b" id="out-dpp-0"></td>
+        <td colspan="2" rowspan="5" class="val-big b" id="out-tot-d"></td>
+      </tr>
+      <tr class="r-d-it">
+        <td></td>
+        <td colspan="3" class="item-sm b">2. CARA INSERT CIRCUIT</td>
+        <td colspan="2" class="val-num b" id="out-dp-1"></td>
+        <td colspan="4" class="item-sm b">2.PERHATIKAN INST. KANBAN</td>
+        <td colspan="2" class="val-num b" id="out-dpp-1"></td>
+      </tr>
+      <tr class="r-d-it">
+        <td></td>
+        <td colspan="3" class="item-sm b">3. CARA MELAKUKAN CEK GATA</td>
+        <td colspan="2" class="val-num b" id="out-dp-2"></td>
+        <td colspan="4" class="item-sm b"></td>
+        <td colspan="2" class="val-num b" id="out-dpp-2"></td>
+      </tr>
+      <tr class="r-d-it">
+        <td></td>
+        <td colspan="3" class="item-sm b">4. CARA MELAKUKAN PROSES SPACER</td>
+        <td colspan="2" class="val-num b" id="out-dp-3"></td>
+        <td colspan="4" class="item-sm b"></td>
+        <td colspan="2" class="val-num b" id="out-dpp-3"></td>
+      </tr>
+      <tr class="r-d-it">
+        <td></td>
+        <td colspan="3" class="item-sm b">5. CARA MELETAKKAN CIRCUIT PADA SAO</td>
+        <td colspan="2" class="val-num b" id="out-dp-4"></td>
+        <td colspan="4" class="item-sm b"></td>
+        <td colspan="2" class="val-num b" id="out-dpp-4"></td>
+      </tr>
+
+      <!-- R53: Spasi -->
+      <tr class="r-sp53"><td colspan="15"></td></tr>
+
+      <!-- R54: JUDGEMENT KELULUSAN OPERATOR -->
+      <tr class="r-sec">
+        <td colspan="15" class="sec-title">JUDGEMENT KELULUSAN OPERATOR</td>
+      </tr>
+
+      <!-- R55–R62: Rekap Akhir (Background PUTIH persis Excel!) -->
+      <tr class="r-j-h">
+        <td></td>
+        <td colspan="4" rowspan="2" class="tc b" style="font-size:5.2pt;">FAKTOR PENILAIAN</td>
+        <td colspan="3" class="tc b wrap" style="font-size:4.8pt;">TOTAL DEDUCTION POINT</td>
+        <td colspan="7" rowspan="8"></td>
+      </tr>
+      <tr class="r-j-h">
+        <td></td>
+        <td colspan="3" class="tc b" style="font-size:4.9pt;">SUB ASSY</td>
+      </tr>
+      <tr class="r-j-it">
+        <td></td>
+        <td colspan="3" class="item-j bt bl bb">1. TES TULIS RATA - RATA</td>
+        <td class="tc bt br bb" style="font-size:4.8pt;">(A)</td>
+        <td colspan="3" class="val-num b" id="out-sum-a"></td>
+      </tr>
+      <tr class="r-j-it">
+        <td></td>
+        <td colspan="3" class="item-j bt bl bb">2. KECEPATAN KERJA</td>
+        <td class="tc bt br bb" style="font-size:4.8pt;">(B)</td>
+        <td colspan="3" class="val-num b" id="out-sum-b"></td>
+      </tr>
+      <tr class="r-j-it">
+        <td></td>
+        <td colspan="3" class="item-j bt bl bb">3. KUALITAS KERJA</td>
+        <td class="tc bt br bb" style="font-size:4.8pt;">(C)</td>
+        <td colspan="3" class="val-num b" id="out-sum-c"></td>
+      </tr>
+      <tr class="r-j-it">
+        <td></td>
+        <td colspan="3" class="item-j bt bl bb">4. PROSEDUR KERJA DAN POINT PENTING</td>
+        <td class="tc bt br bb" style="font-size:4.8pt;">(D)</td>
+        <td colspan="3" class="val-num b" id="out-sum-d"></td>
+      </tr>
+      <tr class="r-j-tot">
+        <td></td>
+        <td colspan="4" class="item-j b" style="font-size:4.5pt !important;">TOTAL NILAI = 100 + ( A ) + ( B ) + ( C ) + ( D )</td>
+        <td colspan="3" class="val-big b" id="out-total-nilai"></td>
+      </tr>
+      <tr class="r-j-tot">
+        <td></td>
+        <td colspan="4" class="item-j b">KATEGORI KELULUSAN</td>
+        <td colspan="3" class="ab-box b">
+          <span class="ab-opt" id="out-kode-a">A</span> / <span class="ab-opt" id="out-kode-b">B</span>
+        </td>
+      </tr>
+
+      <!-- R63: Kotak tanda tangan APPROVED / CHEKED sejajar R63–R68 di kolom L–O -->
+      <tr class="r-sp63">
+        <td colspan="11"></td>
+        <td colspan="4" rowspan="6" style="padding:0 1.5px 0 0; vertical-align:bottom;">
+          <table class="sig-box">
+            <tr>
+              <td class="sig-hdr">APPROVED</td>
+              <td class="sig-hdr">CHEKED</td>
+            </tr>
+            <tr>
+              <td class="sig-sp"></td>
+              <td class="sig-sp"></td>
+            </tr>
+            <tr>
+              <td class="sig-name">WWI</td>
+              <td class="sig-name">NUR</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- R64: STANDART TOTAL NILAI & KATEGORI KELULUSAN -->
+      <tr class="r-sec">
+        <td colspan="11" class="sec-title" style="font-size:5.9pt !important;">STANDART TOTAL NILAI &amp; KATEGORI KELULUSAN</td>
+      </tr>
+
+      <!-- R65–R67: Tabel Standar (Background PUTIH persis Excel!) -->
+      <tr class="r-st-it">
+        <td></td>
+        <td colspan="2" class="tc b" style="font-size:4.9pt;">TOTAL NILAI</td>
+        <td class="tc b" style="font-size:4.9pt;">KATEGORI KELULUSAN</td>
+        <td colspan="2" class="tc b" style="font-size:4.9pt;">KODE</td>
+        <td colspan="5"></td>
+      </tr>
+      <tr class="r-st-it">
+        <td></td>
+        <td colspan="2" class="tc b" style="font-size:4.9pt;">80.0 - 100</td>
+        <td class="tc b" style="font-size:4.9pt;">LULUS</td>
+        <td colspan="2" class="tc b" style="font-size:4.9pt;">A</td>
+        <td colspan="5"></td>
+      </tr>
+      <tr class="r-st-it">
+        <td></td>
+        <td colspan="2" class="tc b" style="font-size:4.9pt;">&lt; 80</td>
+        <td class="tc b" style="font-size:4.9pt;">TIDAK LULUS</td>
+        <td colspan="2" class="tc b" style="font-size:4.9pt;">B</td>
+        <td colspan="5"></td>
+      </tr>
+
+      <!-- R68 -->
+      <tr class="r-st-it">
+        <td colspan="11"></td>
+      </tr>
+
+      <!-- R69: Revisi pojok kanan bawah -->
+      <tr class="r-rev">
+        <td colspan="14"></td>
+        <td class="tr" style="font-size:4.2pt; padding-right:2px; vertical-align:bottom;">REV.12</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<<<<<<< Updated upstream
   <div id="toast" class="toast no-print"></div>
   <script src="js/config.js" onerror="window.__NO_LOCAL_CONFIG__ = true;"></script>
   <script>
@@ -611,91 +1076,152 @@
     let signatures = { approved: null, checked: null };
     let activeSigSlot = null;
     let sigState = { drawing: false, empty: true, lastPt: null, uploaded: null };
+=======
+<script>
+const SUPABASE_URL = 'https://dbuysydfxndvqztyzpmq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_qB3x-Z1bX_40s4tG6l2oYQ_J5fM0E6gA';
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+>>>>>>> Stashed changes
 
-    const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const isSafeImg = (v) => typeof v === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-    const fmt = (n) => (n === '' || n === null || n === undefined || Number.isNaN(Number(n))) ? '' : (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1).replace(/\.0+$/, ''));
+const params = new URLSearchParams(window.location.search);
+const nikParam = params.get('nik') || '';
+const autoprint = params.get('autoprint') === '1';
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+// Algoritma pemotongan nilai tes tulis rata-rata (sesuai Judgement Standard sheet SA)
+function hitungPotonganA(avg) {
+  if (avg === null || isNaN(avg)) return 0;
+  if (avg >= 95.1) return 0;
+  if (avg > 90.0)  return -1;
+  if (avg > 85.0)  return -2;
+  if (avg >= 80.0) return -5;
+  return -10;
+}
+
+function fmtTgl(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+
+function fmtNum(v) {
+  if (v === null || v === undefined || v === '') return '';
+  const n = Number(v);
+  if (isNaN(n)) return String(v);
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+// Baca dari hasil_training (kolom nik, fallback nik_karyawan) lalu fallback hasil_ujian
+async function fetchRowsByNik(nik) {
+  const nikClean = String(nik || '').trim();
+  const attempts = [
+    { tbl: 'hasil_training', col: 'nik' },
+    { tbl: 'hasil_training', col: 'nik_karyawan' },
+    { tbl: 'hasil_ujian', col: 'nik' },
+    { tbl: 'hasil_ujian', col: 'nik_karyawan' }
+  ];
+  let lastErr = null;
+  for (const { tbl, col } of attempts) {
+    const { data, error } = await db
+      .from(tbl)
+      .select('*')
+      .ilike(col, nikClean)
+      .order('created_at', { ascending: false });
+    if (!error) {
+      if (data && data.length > 0) return { data, table: tbl };
+      lastErr = null;
+      continue;
     }
+    lastErr = error;
+    const msg = (error.message || '').toLowerCase();
+    const isSkippable =
+      error.code === '42P01' || error.code === 'PGRST205' ||
+      error.code === '42703' || error.code === 'PGRST204' ||
+      msg.includes('does not exist') || msg.includes('could not find');
+    if (!isSkippable) break;
+  }
+  if (lastErr) throw lastErr;
+  return { data: [], table: 'hasil_training' };
+}
 
-    function updateRealtimeDate() {
-      const now = new Date();
-      const d = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
-      document.getElementById('meta-tgl-training').textContent = d;
-      document.getElementById('tb-live-date').textContent = `${d} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    }
+function populateFromRows(rows) {
+  if (!rows || rows.length === 0) return;
 
-    function hitungDeductionA(avg) {
-      if (avg >= 95.1) return { poin: 0, idx: 0 };
-      if (avg >= 90.1) return { poin: -1, idx: 1 };
-      if (avg >= 85.1) return { poin: -2, idx: 2 };
-      if (avg >= 80.0) return { poin: -5, idx: 3 };
-      return { poin: -10, idx: 4 };
-    }
+  const latest = rows[0];
+  document.getElementById('out-nama').textContent  = latest.nama || latest.nama_karyawan || '';
+  document.getElementById('out-nik').textContent   = latest.nik  || latest.nik_karyawan  || '';
+  document.getElementById('out-nim').textContent   = latest.nim || latest.nim_karyawan || '';
+  document.getElementById('out-batch').textContent = latest.batch || '';
+  document.getElementById('out-tgl').textContent   = fmtTgl(latest.created_at || latest.tanggal);
+  if (latest.proses) document.getElementById('out-proses').textContent = latest.proses;
 
-    function buildTabelKualitas() {
-      const tbody = document.getElementById('tbody-kualitas');
-      tbody.innerHTML = DEFECT_LIST.map((nama, i) => `
-        <tr data-defect-row="${i}">
-          ${i === 0 ? '<td rowspan="9" class="vert-cell"><span class="vert-text">SUB ASSY</span></td>' : ''}
-          <td class="l">${escapeHtml(nama)}</td>
-          <td class="c" style="padding:0;"><input type="number" step="5" max="0" data-defect-fatal="${i}" class="cell-input center sm" /></td>
-          <td class="c" style="padding:0;">
-            <div class="qty-cell-wrap">
-              <button type="button" class="mini-step-btn minus no-print" data-step="-1" data-idx="${i}">-</button>
-              <input type="number" step="1" min="0" data-defect-qty="${i}" class="cell-input center sm" />
-              <button type="button" class="mini-step-btn plus no-print" data-step="1" data-idx="${i}">+</button>
-            </div>
-          </td>
-          ${i === 0 ? '<td rowspan="9" id="total-deduct-c" class="c b total-c-cell" style="font-size:7pt;">0</td>' : ''}
-        </tr>
-      `).join('');
+  // Mapping kategori tes tulis → No. 1, 2, 3, 4, 7 (5, 6, 8 tetap "-")
+  const mapA = { t1: null, t2: null, t3: null, t4: null, t7: null };
+  const ambilSkor = (r) => {
+    const v = r.skor_teori ?? r.skor_akhir ?? r.skor ?? r.nilai_teori ?? r.nilai_akhir ?? r.nilai;
+    return (v !== undefined && v !== null && v !== '') ? Number(v) : null;
+  };
 
-      tbody.querySelectorAll('[data-defect-qty]').forEach((inp) => inp.addEventListener('input', () => {
-        const f = tbody.querySelector(`[data-defect-fatal="${inp.dataset.defectQty}"]`);
-        const q = Math.max(0, Math.round(Number(inp.value || 0)));
-        f.value = q > 0 ? String(q * -5) : '';
-        hitungSemua();
-      }));
+  for (const r of rows) {
+    const s = (
+      (r.nama_area || '') + ' ' +
+      (r.nama_jobdesk || r.kategori_jobdesk || '') + ' ' +
+      (r.nama_tes || r.nama_test || r.nama_modul || '')
+    ).toLowerCase();
+    const skor = ambilSkor(r);
+    if (skor === null || isNaN(skor)) continue;
+    if (mapA.t1 === null && s.includes('general')) mapA.t1 = skor;
+    else if (mapA.t2 === null && s.includes('wire')) mapA.t2 = skor;
+    else if (mapA.t3 === null && s.includes('material')) mapA.t3 = skor;
+    else if (mapA.t7 === null && s.includes('defect')) mapA.t7 = skor;
+    else if (mapA.t4 === null && (s.includes('sub') || s.includes('sa'))) mapA.t4 = skor;
+  }
 
-      tbody.querySelectorAll('[data-defect-fatal]').forEach((inp) => inp.addEventListener('input', () => {
-        const q = tbody.querySelector(`[data-defect-qty="${inp.dataset.defectFatal}"]`);
-        const abs = Math.abs(Number(inp.value || 0));
-        if (Number(inp.value) > 0) inp.value = String(-abs);
-        q.value = abs > 0 ? fmt(abs / 5) : '';
-        hitungSemua();
-      }));
+  if (mapA.t4 === null && rows.length === 1) {
+    const s0 = ambilSkor(rows[0]);
+    if (s0 !== null && !isNaN(s0)) mapA.t4 = s0;
+  }
 
-      tbody.querySelectorAll('.mini-step-btn').forEach((btn) => btn.addEventListener('click', () => {
-        const i = btn.dataset.idx;
-        const q = tbody.querySelector(`[data-defect-qty="${i}"]`);
-        const f = tbody.querySelector(`[data-defect-fatal="${i}"]`);
-        const next = Math.max(0, Number(q.value || 0) + Number(btn.dataset.step));
-        q.value = next ? String(next) : '';
-        f.value = next ? String(next * -5) : '';
-        hitungSemua();
-      }));
-    }
+  document.getElementById('out-t1').textContent = fmtNum(mapA.t1);
+  document.getElementById('out-t2').textContent = fmtNum(mapA.t2);
+  document.getElementById('out-t3').textContent = fmtNum(mapA.t3);
+  document.getElementById('out-t4').textContent = fmtNum(mapA.t4);
+  document.getElementById('out-t7').textContent = fmtNum(mapA.t7);
 
-    function hitungSemua() {
-      const slots = [1, 2, 3, 4, 7, 8];
-      let sum = 0, n = 0;
-      slots.forEach((s) => {
-        const v = document.getElementById(`tes-${s}`).value.trim();
-        if (v !== '' && !Number.isNaN(Number(v))) { sum += Number(v); n++; }
-      });
-      for (let i = 0; i < 5; i++) {
-        document.getElementById(`std-h-${i}`).classList.remove('std-highlight', 'std-highlight-bad');
-        document.getElementById(`std-v-${i}`).classList.remove('std-highlight', 'std-highlight-bad');
-      }
-      let deductA = 0;
+  // Rata-rata = TOTAL NILAI / n
+  const activeScores = Object.values(mapA).filter(v => v !== null && !isNaN(v));
+  const avg = activeScores.length > 0
+    ? activeScores.reduce((a, b) => a + b, 0) / activeScores.length
+    : null;
+  document.getElementById('out-avg').textContent = avg !== null ? avg.toFixed(1) : '';
+
+  const dedA = avg !== null ? hitungPotonganA(avg) : 0;
+  if (avg !== null) {
+    document.getElementById('out-ded-a').textContent = dedA;
+    const activeCell = document.getElementById(`std-a-${Math.abs(dedA)}`);
+    if (activeCell) activeCell.classList.add('std-active');
+  }
+
+  // Bagian B (Kecepatan Kerja)
+  const ct1 = latest.ct_test1 ?? latest.test_1 ?? null;
+  const ct2 = latest.ct_test2 ?? latest.test_2 ?? null;
+  const ct3 = latest.ct_test3 ?? latest.test_3 ?? null;
+  document.getElementById('out-ct1').textContent = fmtNum(ct1);
+  document.getElementById('out-ct2').textContent = fmtNum(ct2);
+  document.getElementById('out-ct3').textContent = fmtNum(ct3);
+  const dedB = Number(latest.deduction_b ?? latest.potongan_b ?? 0) || 0;
+  document.getElementById('out-ded-b').textContent = (ct1 !== null || ct2 !== null || ct3 !== null || dedB !== 0) ? dedB : '';
+  document.getElementById('out-tot-b').textContent = (ct1 !== null || ct2 !== null || ct3 !== null || dedB !== 0) ? dedB : '';
+
+  // Bagian C (Kualitas Kerja: 9 kesalahan x -5)
+  const errCounts = Array.isArray(latest.fatal_errors) ? latest.fatal_errors : null;
+  let dedC = Number(latest.deduction_c ?? latest.potongan_c ?? 0) || 0;
+  if (errCounts) {
+    let sumErr = 0;
+    for (let i = 0; i < 9; i++) {
+      const n = Number(errCounts[i] || 0);
       if (n > 0) {
+<<<<<<< Updated upstream
         const avg = Math.round((sum / n) * 10) / 10;
         document.getElementById('avg-tes-display').textContent = fmt(avg);
         const r = hitungDeductionA(avg);
@@ -751,8 +1277,18 @@
       document.getElementById('grade-b').classList.toggle('circled', terisi && !lulus);
       document.getElementById('tb-total-nilai').textContent = terisi ? fmt(total) : '-';
       document.getElementById('tb-kategori').textContent = !terisi ? 'Menunggu nilai tes tulis' : lulus ? 'Lulus (A)' : 'Tidak lulus (B)';
+=======
+        document.getElementById(`out-c-val-${i}`).textContent = -5 * n;
+        document.getElementById(`out-c-n-${i}`).textContent = n;
+        sumErr += n;
+      }
+>>>>>>> Stashed changes
     }
+    if (!latest.deduction_c && !latest.potongan_c) dedC = -5 * sumErr;
+  }
+  document.getElementById('out-tot-c').textContent = dedC !== 0 ? dedC : (errCounts ? 0 : '');
 
+<<<<<<< Updated upstream
     const sigCanvas = document.getElementById('sig-modal-canvas');
     const sigCtx = sigCanvas.getContext('2d');
     function resizeSig() {
@@ -956,5 +1492,58 @@
       initSupabase();
     });
   </script>
+=======
+  // Bagian D (Prosedur Kerja -1, Point Penting -3)
+  const dedD = Number(latest.deduction_d ?? latest.potongan_d ?? 0) || 0;
+  document.getElementById('out-tot-d').textContent = dedD !== 0 ? dedD : '';
+
+  // Rekap: TOTAL NILAI = 100 + (A) + (B) + (C) + (D)
+  document.getElementById('out-sum-a').textContent = avg !== null ? dedA : '';
+  document.getElementById('out-sum-b').textContent = (ct1 !== null || dedB !== 0) ? dedB : '0';
+  document.getElementById('out-sum-c').textContent = (errCounts || dedC !== 0) ? dedC : '0';
+  document.getElementById('out-sum-d').textContent = dedD;
+
+  if (avg !== null) {
+    const totalAkhir = 100 + dedA + dedB + dedC + dedD;
+    document.getElementById('out-total-nilai').textContent = Number.isInteger(totalAkhir)
+      ? totalAkhir
+      : totalAkhir.toFixed(1);
+
+    document.getElementById('out-kode-a').classList.remove('circled');
+    document.getElementById('out-kode-b').classList.remove('circled');
+    if (totalAkhir >= 80) document.getElementById('out-kode-a').classList.add('circled');
+    else document.getElementById('out-kode-b').classList.add('circled');
+  }
+}
+
+async function loadData() {
+  const statusEl = document.getElementById('status-txt');
+  if (!nikParam) {
+    statusEl.textContent = 'Template kosong A5 (siap cetak / tambahkan ?nik=...)';
+    return;
+  }
+  if (!db) {
+    statusEl.textContent = 'SDK Supabase gagal dimuat';
+    return;
+  }
+  statusEl.textContent = `Memuat NIK: ${nikParam}...`;
+  try {
+    const { data, table } = await fetchRowsByNik(nikParam);
+    if (!data.length) {
+      statusEl.textContent = `Data NIK ${nikParam} tidak ditemukan di ${table}`;
+      return;
+    }
+    populateFromRows(data);
+    statusEl.textContent = `Siap cetak (${data[0].nama || data[0].nama_karyawan || nikParam} — ${table})`;
+    if (autoprint) setTimeout(() => window.print(), 350);
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = 'Error memuat data: ' + (err.message || err);
+  }
+}
+
+loadData();
+</script>
+>>>>>>> Stashed changes
 </body>
 </html>
