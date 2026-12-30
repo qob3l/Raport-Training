@@ -21,31 +21,54 @@
     ⚠️ PERINGATAN: Terdeteksi berpindah tab / meninggalkan halaman tes! Pelanggaran telah dicatat.
   </div>
 
-  <div id="main-card" class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8 my-auto">
+  <!-- MODAL PIN MODE TRAINER -->
+  <div id="modal-pin" class="no-print hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+      <h3 class="text-lg font-bold text-slate-900 mb-1">Akses Mode Trainer</h3>
+      <p class="text-xs text-slate-500 mb-4">Masukkan PIN Trainer untuk membuka rekap & raport karyawan.</p>
+      <form id="form-pin" class="space-y-3">
+        <input type="password" id="input-pin" required placeholder="Masukkan PIN (default: 1234)"
+          class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="pin-error" class="text-xs text-red-600 hidden">PIN salah! Silakan coba lagi.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="tutupModalPin()"
+            class="flex-1 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+            Batal
+          </button>
+          <button type="submit"
+            class="flex-1 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+            Masuk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    <!-- Header + Navigasi Tab -->
+  <div id="main-card" class="bg-white w-full max-w-4xl rounded-2xl shadow-lg p-6 md:p-8 my-auto">
+
+    <!-- Header + Switcher Mode User / Trainer -->
     <div class="border-b pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold text-indigo-600">Portal Tes Training Karyawan</h1>
         <p class="text-sm text-slate-500">Departemen Training & Development (Onboarding)</p>
       </div>
       <div class="no-print flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 self-start">
-        <button type="button" id="tab-tes" onclick="bukaTab('tes')"
+        <button type="button" id="btn-mode-user" onclick="pilihMode('user')"
           class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition">
-          Tes Training
+          Mode User
         </button>
-        <button type="button" id="tab-raport" onclick="bukaTab('raport')"
+        <button type="button" id="btn-mode-trainer" onclick="pilihMode('trainer')"
           class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition">
-          Raport Karyawan
+          Mode Trainer
         </button>
       </div>
     </div>
 
     <!-- ==========================================
-         BAGIAN A: TES TRAINING (START / QUIZ / RESULT)
+         MODE USER: TES TRAINING (NAMA & NIK SAJA)
          ========================================== -->
-    <div id="section-tes">
-      <!-- HALAMAN 1: FORM IDENTITAS (NAMA & NIK SAJA) -->
+    <div id="section-user">
+      <!-- HALAMAN 1: FORM IDENTITAS -->
       <div id="page-start">
         <form id="form-start" class="space-y-4">
           <div>
@@ -65,7 +88,6 @@
             Mulai Kerjakan Soal
           </button>
         </form>
-        <p id="error-msg" class="text-red-500 text-sm mt-3 hidden"></p>
       </div>
 
       <!-- HALAMAN 2: PENGERJAAN SOAL -->
@@ -100,7 +122,8 @@
       <!-- HALAMAN 3: HASIL -->
       <div id="page-result" class="hidden text-center py-6">
         <h2 class="text-xl font-bold mb-1">Tes Selesai!</h2>
-        <p class="text-slate-500 text-sm mb-6" id="res-info"></p>
+        <p class="text-slate-500 text-sm mb-1" id="res-info"></p>
+        <p class="text-xs text-slate-400 mb-6" id="res-tanggal"></p>
 
         <div class="inline-block bg-slate-50 border rounded-2xl px-10 py-6 mb-6">
           <p class="text-xs uppercase tracking-wider text-slate-400">Skor Akhir</p>
@@ -110,41 +133,60 @@
         </div>
 
         <p class="text-xs text-slate-400 mb-6" id="res-log-info">Hasil sudah otomatis tersimpan ke database Supabase.</p>
-        <div class="flex flex-wrap gap-3 justify-center">
-          <button type="button" onclick="lihatRaportTerbaru()"
-            class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg text-sm font-semibold">
-            Lihat Raport Karyawan
-          </button>
-          <button type="button" onclick="location.reload()"
-            class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2 rounded-lg text-sm font-medium">
-            Kembali ke Awal
-          </button>
-        </div>
+        <button type="button" onclick="location.reload()"
+          class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2 rounded-lg text-sm font-medium">
+          Kembali ke Awal
+        </button>
       </div>
     </div>
 
     <!-- ==========================================
-         BAGIAN B: RAPORT KARYAWAN (DARI SUPABASE)
+         MODE TRAINER: REKAP & RAPORT KARYAWAN
          ========================================== -->
-    <div id="section-raport" class="hidden space-y-5">
-      <!-- Panel Filter / Pilih Karyawan -->
+    <div id="section-trainer" class="hidden space-y-6">
+      <!-- Bar Atas Mode Trainer -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-2.5">
+        <span class="text-xs font-semibold text-indigo-700">✓ Login sebagai Trainer</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="muatDataTrainer()"
+            class="px-3 py-1 text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg transition">
+            Refresh Data
+          </button>
+          <button type="button" onclick="keluarTrainer()"
+            class="px-3 py-1 text-xs font-semibold bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik Trainer -->
+      <div class="no-print grid grid-cols-3 gap-3 text-center">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <p class="text-[11px] text-slate-400">Total Peserta</p>
+          <p class="text-xl font-bold text-slate-800" id="stat-total">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <p class="text-[11px] text-emerald-600">Lulus</p>
+          <p class="text-xl font-bold text-emerald-700" id="stat-lulus">0</p>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+          <p class="text-[11px] text-red-600">Remedial</p>
+          <p class="text-xl font-bold text-red-700" id="stat-remedial">0</p>
+        </div>
+      </div>
+
+      <!-- Panel Pilih Karyawan untuk Raport -->
       <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end justify-between">
         <div class="flex-1">
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Nama Karyawan</label>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Karyawan untuk Cetak Raport</label>
           <select id="select-nama" class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="">Memuat daftar karyawan...</option>
           </select>
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="muatDaftarKaryawan()"
-            class="px-4 py-2 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition">
-            Refresh
-          </button>
-          <button type="button" onclick="window.print()"
-            class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
-            Cetak / PDF
-          </button>
-        </div>
+        <button type="button" onclick="window.print()"
+          class="px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+          Cetak / PDF Raport
+        </button>
       </div>
 
       <!-- Lembar Raport -->
@@ -159,7 +201,7 @@
           </span>
         </div>
 
-        <!-- Identitas -->
+        <!-- Identitas Raport -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl mb-5 text-sm">
           <div>
             <p class="text-[11px] text-slate-400">Nama Lengkap</p>
@@ -175,13 +217,14 @@
           </div>
         </div>
 
-        <!-- Tabel Nilai -->
+        <!-- Tabel Nilai (Dengan Kolom Tanggal Otomatis) -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="bg-slate-800 text-white text-left">
                 <th class="p-2.5 rounded-tl-lg">Nama</th>
                 <th class="p-2.5">NIK</th>
+                <th class="p-2.5 text-center">Tanggal Tes</th>
                 <th class="p-2.5 text-center">Benar</th>
                 <th class="p-2.5 text-center">Skor</th>
                 <th class="p-2.5 text-center rounded-tr-lg">Status</th>
@@ -189,7 +232,7 @@
             </thead>
             <tbody id="r-tbody" class="divide-y">
               <tr>
-                <td colspan="5" class="p-6 text-center text-slate-400">Pilih nama karyawan di atas untuk menampilkan raport.</td>
+                <td colspan="6" class="p-6 text-center text-slate-400">Belum ada data atau pilih nama karyawan di atas.</td>
               </tr>
             </tbody>
           </table>
@@ -213,20 +256,227 @@
 
   <script>
     // ==========================================
-    // 1. KONFIGURASI SUPABASE
+    // 1. KONFIGURASI SUPABASE & PIN TRAINER
     // ==========================================
     const SUPABASE_URL = 'https://paiizbaehdzmjmyyyqnt.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_9MLnexpTVXZkhc626aHkSg_-wxgfIdk';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Ganti PIN Trainer di sini kalau mau
+    const PIN_TRAINER = '1234';
+
+    // ==========================================
+    // 2. BANK SOAL (LANGSUNG DI KODE)
+    // ==========================================
+    const BANK_SOAL = [
+      {
+        id: 1,
+        pertanyaan: 'Apa tujuan utama dari penerapan K3 (Keselamatan dan Kesehatan Kerja) di tempat kerja?',
+        opsi_a: 'Mempercepat waktu istirahat karyawan',
+        opsi_b: 'Mencegah kecelakaan dan penyakit akibat kerja',
+        opsi_c: 'Mengurangi jumlah rapat bulanan',
+        opsi_d: 'Meningkatkan biaya operasional perusahaan',
+        kunci: 'B'
+      },
+      {
+        id: 2,
+        pertanyaan: 'Saat terjadi keadaan darurat atau kebakaran, langkah pertama yang harus dilakukan adalah...',
+        opsi_a: 'Tetap tenang dan ikuti jalur evakuasi',
+        opsi_b: 'Mengambil barang pribadi di loker',
+        opsi_c: 'Menggunakan lift agar cepat turun',
+        opsi_d: 'Menunggu sampai api padam sendiri',
+        kunci: 'A'
+      },
+      {
+        id: 3,
+        pertanyaan: 'Apa singkatan dari SOP dalam lingkungan kerja perusahaan?',
+        opsi_a: 'Standar Operasional Prosedur',
+        opsi_b: 'Sistem Otomatis Perusahaan',
+        opsi_c: 'Sarana Organisasi Pekerja',
+        opsi_d: 'Surat Operasi Pekerjaan',
+        kunci: 'A'
+      }
+    ];
 
     let dataPeserta = {};
     let daftarSoal = [];
     let sedangUjian = false;
     let jumlahPindahTab = 0;
     let semuaDataRaport = [];
+    let trainerSudahLogin = false;
+
+    // Fungsi format tanggal otomatis ke format Indonesia
+    function formatTanggal(isoString) {
+      if (!isoString) return '-';
+      const tgl = new Date(isoString);
+      return tgl.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
 
     // ==========================================
-    // 2. SISTEM KEAMANAN PINDAH TAB
+    // 3. SWITCHER MODE USER <-> MODE TRAINER
+    // ==========================================
+    function pilihMode(mode) {
+      if (mode === 'trainer') {
+        if (trainerSudahLogin) {
+          tampilkanTrainer();
+        } else {
+          document.getElementById('input-pin').value = '';
+          document.getElementById('pin-error').classList.add('hidden');
+          document.getElementById('modal-pin').classList.remove('hidden');
+          document.getElementById('input-pin').focus();
+        }
+      } else {
+        tampilkanUser();
+      }
+    }
+
+    function tutupModalPin() {
+      document.getElementById('modal-pin').classList.add('hidden');
+    }
+
+    document.getElementById('form-pin').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('input-pin').value.trim();
+      if (pin === PIN_TRAINER) {
+        trainerSudahLogin = true;
+        tutupModalPin();
+        tampilkanTrainer();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    });
+
+    function tampilkanUser() {
+      document.getElementById('section-trainer').classList.add('hidden');
+      document.getElementById('section-user').classList.remove('hidden');
+      document.getElementById('btn-mode-user').className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
+      document.getElementById('btn-mode-trainer').className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+    }
+
+    function tampilkanTrainer() {
+      document.getElementById('section-user').classList.add('hidden');
+      document.getElementById('section-trainer').classList.remove('hidden');
+      document.getElementById('btn-mode-trainer').className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
+      document.getElementById('btn-mode-user').className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+      muatDataTrainer();
+    }
+
+    function keluarTrainer() {
+      trainerSudahLogin = false;
+      tampilkanUser();
+    }
+
+    // ==========================================
+    // 4. DATA & RAPORT MODE TRAINER
+    // ==========================================
+    async function muatDataTrainer() {
+      const selectEl = document.getElementById('select-nama');
+      selectEl.innerHTML = '<option value="">Memuat...</option>';
+
+      const { data, error } = await db
+        .from('hasil_training')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        selectEl.innerHTML = `<option value="">Error: ${error.message}</option>`;
+        return;
+      }
+
+      semuaDataRaport = data || [];
+      const lulus = semuaDataRaport.filter(d => d.status === 'LULUS').length;
+      const remedial = semuaDataRaport.filter(d => d.status !== 'LULUS').length;
+
+      document.getElementById('stat-total').textContent = semuaDataRaport.length;
+      document.getElementById('stat-lulus').textContent = lulus;
+      document.getElementById('stat-remedial').textContent = remedial;
+
+      const namaUnik = [...new Set(semuaDataRaport.map(item => item.nama))];
+      if (namaUnik.length === 0) {
+        selectEl.innerHTML = '<option value="">Belum ada data hasil tes</option>';
+        tampilkanRaport('');
+        return;
+      }
+
+      selectEl.innerHTML = '<option value="">-- Tampilkan Semua Peserta --</option>' +
+        namaUnik.map(nama => `<option value="${nama}">${nama}</option>`).join('');
+
+      tampilkanRaport('');
+    }
+
+    function tampilkanRaport(nama) {
+      const tbody = document.getElementById('r-tbody');
+
+      if (!nama) {
+        document.getElementById('r-nama').textContent = 'Semua Peserta';
+        document.getElementById('r-nik').textContent = '-';
+        document.getElementById('r-ttd-peserta').textContent = 'Perwakilan Peserta';
+
+        if (semuaDataRaport.length === 0) {
+          document.getElementById('r-rata').textContent = '-';
+          tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data hasil tes di database.</td></tr>';
+          return;
+        }
+
+        const rataSemua = Math.round(semuaDataRaport.reduce((acc, d) => acc + d.skor, 0) / semuaDataRaport.length);
+        document.getElementById('r-rata').textContent = rataSemua;
+
+        tbody.innerHTML = semuaDataRaport.map(d => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-medium">${d.nama}</td>
+            <td class="p-2.5">${d.nik || '-'}</td>
+            <td class="p-2.5 text-center text-xs text-slate-600">${formatTanggal(d.created_at)}</td>
+            <td class="p-2.5 text-center">${d.benar} / ${d.total_soal}</td>
+            <td class="p-2.5 text-center font-bold">${d.skor}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                d.status === 'LULUS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+              }">${d.status}</span>
+            </td>
+          </tr>
+        `).join('');
+        return;
+      }
+
+      const riwayat = semuaDataRaport.filter(d => d.nama === nama);
+      if (riwayat.length === 0) return;
+
+      const terbaru = riwayat[0];
+      const rata = Math.round(riwayat.reduce((acc, d) => acc + d.skor, 0) / riwayat.length);
+
+      document.getElementById('r-nama').textContent = terbaru.nama;
+      document.getElementById('r-nik').textContent = terbaru.nik || '-';
+      document.getElementById('r-rata').textContent = rata;
+      document.getElementById('r-ttd-peserta').textContent = terbaru.nama;
+
+      tbody.innerHTML = riwayat.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-medium">${d.nama}</td>
+          <td class="p-2.5">${d.nik || '-'}</td>
+          <td class="p-2.5 text-center text-xs text-slate-600">${formatTanggal(d.created_at)}</td>
+          <td class="p-2.5 text-center">${d.benar} / ${d.total_soal}</td>
+          <td class="p-2.5 text-center font-bold">${d.skor}</td>
+          <td class="p-2.5 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+              d.status === 'LULUS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+            }">${d.status}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('select-nama').addEventListener('change', (e) => {
+      tampilkanRaport(e.target.value);
+    });
+
+    // ==========================================
+    // 5. SISTEM KEAMANAN PINDAH TAB (MODE USER)
     // ==========================================
     const violationBadge = document.getElementById('violation-badge');
     const tabWarning = document.getElementById('tab-warning');
@@ -256,148 +506,20 @@
     });
 
     // ==========================================
-    // 3. NAVIGASI TAB TES <-> RAPORT
+    // 6. ALUR TES MODE USER
     // ==========================================
-    function bukaTab(tab) {
-      const secTes = document.getElementById('section-tes');
-      const secRaport = document.getElementById('section-raport');
-      const btnTes = document.getElementById('tab-tes');
-      const btnRaport = document.getElementById('tab-raport');
-
-      if (tab === 'raport') {
-        secTes.classList.add('hidden');
-        secRaport.classList.remove('hidden');
-        btnRaport.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
-        btnTes.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
-        muatDaftarKaryawan();
-      } else {
-        secRaport.classList.add('hidden');
-        secTes.classList.remove('hidden');
-        btnTes.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
-        btnRaport.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
-      }
-    }
-
-    async function lihatRaportTerbaru() {
-      bukaTab('raport');
-      await muatDaftarKaryawan(dataPeserta.nama || '');
-    }
-
-    async function muatDaftarKaryawan(autoPilihNama = '') {
-      const selectEl = document.getElementById('select-nama');
-      selectEl.innerHTML = '<option value="">Memuat...</option>';
-
-      const { data, error } = await db
-        .from('hasil_training')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        selectEl.innerHTML = `<option value="">Error: ${error.message}</option>`;
-        return;
-      }
-
-      semuaDataRaport = data || [];
-      const namaUnik = [...new Set(semuaDataRaport.map(item => item.nama))];
-
-      if (namaUnik.length === 0) {
-        selectEl.innerHTML = '<option value="">Belum ada data hasil tes</option>';
-        return;
-      }
-
-      selectEl.innerHTML = '<option value="">-- Pilih Nama Karyawan --</option>' +
-        namaUnik.map(nama => `<option value="${nama}">${nama}</option>`).join('');
-
-      if (autoPilihNama && namaUnik.includes(autoPilihNama)) {
-        selectEl.value = autoPilihNama;
-        tampilkanRaport(autoPilihNama);
-      }
-    }
-
-    function tampilkanRaport(nama) {
-      const tbody = document.getElementById('r-tbody');
-
-      if (!nama) {
-        document.getElementById('r-nama').textContent = '-';
-        document.getElementById('r-nik').textContent = '-';
-        document.getElementById('r-rata').textContent = '-';
-        document.getElementById('r-ttd-peserta').textContent = '-';
-        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Pilih nama karyawan di atas untuk menampilkan raport.</td></tr>';
-        return;
-      }
-
-      const riwayat = semuaDataRaport.filter(d => d.nama === nama);
-      if (riwayat.length === 0) return;
-
-      const terbaru = riwayat[0];
-      const rata = Math.round(riwayat.reduce((acc, d) => acc + d.skor, 0) / riwayat.length);
-
-      document.getElementById('r-nama').textContent = terbaru.nama;
-      document.getElementById('r-nik').textContent = terbaru.nik || '-';
-      document.getElementById('r-rata').textContent = rata;
-      document.getElementById('r-ttd-peserta').textContent = terbaru.nama;
-
-      tbody.innerHTML = riwayat.map(d => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2.5 font-medium">${d.nama}</td>
-          <td class="p-2.5">${d.nik || '-'}</td>
-          <td class="p-2.5 text-center">${d.benar} / ${d.total_soal}</td>
-          <td class="p-2.5 text-center font-bold">${d.skor}</td>
-          <td class="p-2.5 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
-              d.status === 'LULUS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
-            }">${d.status}</span>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    document.getElementById('select-nama').addEventListener('change', (e) => {
-      tampilkanRaport(e.target.value);
-    });
-
-    // ==========================================
-    // 4. SAAT KLIK "MULAI KERJAKAN"
-    // ==========================================
-    document.getElementById('form-start').addEventListener('submit', async (e) => {
+    document.getElementById('form-start').addEventListener('submit', (e) => {
       e.preventDefault();
-      const btn = document.getElementById('btn-mulai');
-      const errEl = document.getElementById('error-msg');
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Memuat soal...';
 
       dataPeserta = {
         nama: document.getElementById('input-nama').value.trim(),
         nik: document.getElementById('input-nik').value.trim()
       };
 
-      const { data, error } = await db
-        .from('soal')
-        .select('*');
-
-      btn.disabled = false;
-      btn.textContent = 'Mulai Kerjakan Soal';
-
-      if (error) {
-        errEl.textContent = 'Gagal koneksi ke Supabase: ' + error.message;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        errEl.textContent = 'Belum ada soal di database.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      daftarSoal = data;
+      daftarSoal = BANK_SOAL;
       tampilkanSoal();
     });
 
-    // ==========================================
-    // 5. TAMPILKAN DAFTAR SOAL
-    // ==========================================
     function tampilkanSoal() {
       sedangUjian = true;
       jumlahPindahTab = 0;
@@ -427,9 +549,6 @@
       `).join('');
     }
 
-    // ==========================================
-    // 6. HITUNG SKOR & SIMPAN KE DATABASE
-    // ==========================================
     document.getElementById('form-quiz').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btn-kumpul');
@@ -470,6 +589,7 @@
       document.getElementById('page-quiz').classList.add('hidden');
       document.getElementById('page-result').classList.remove('hidden');
       document.getElementById('res-info').textContent = `${dataPeserta.nama} • NIK: ${dataPeserta.nik}`;
+      document.getElementById('res-tanggal').textContent = `Waktu Selesai: ${formatTanggal(new Date().toISOString())}`;
       document.getElementById('res-skor').textContent = skor;
       document.getElementById('res-detail').textContent = `Benar ${benar} dari ${total_soal} soal`;
       document.getElementById('res-log-info').textContent = `Tersimpan di Supabase • Total pindah tab tercatat: ${jumlahPindahTab}x`;
