@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Training Karyawan Baru</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- MediaPipe Face Mesh untuk deteksi tatapan & posisi wajah -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; overflow: visible !important; height: auto !important; }
+      main { overflow: visible !important; padding: 0 !important; background: white !important; }
+      #main-card { box-shadow: none !important; max-width: 100% !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 min-h-screen lg:h-screen lg:overflow-hidden font-sans text-slate-800">
+
+  <!-- BANNER PERINGATAN LAYAR BELAH -->
+  <div id="split-warning" class="no-print hidden fixed top-0 left-0 right-0 z-50 bg-red-600 text-white text-center text-xs md:text-sm font-bold py-2 px-4 shadow-lg">
+    ⚠️ PERINGATAN: Terdeteksi Layar Belah / Jendela Tidak Penuh! Harap maksimalkan layar ujian.
+  </div>
+
+  <!-- LAYOUT FULL 1 LAPTOP: KIRI KAMERA PENGAWAS, KANAN FORM/SOAL/RAPORT -->
+  <div class="flex flex-col lg:flex-row w-full h-full min-h-screen">
+
+    <!-- ==========================================
+         PANEL KIRI: KAMERA PENGAWAS SISTEM
+         ========================================== -->
+    <aside class="no-print w-full lg:w-[34%] xl:w-[30%] bg-slate-900 text-white p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 shrink-0">
+      <div class="space-y-4">
+        <!-- Header Pengawas -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-base tracking-wide text-white">Sistem Pengawas</h2>
+            <p class="text-xs text-slate-400">Kamera AI, Tatapan & Layar</p>
+          </div>
+          <span id="badge-cam" class="flex items-center gap-1.5 text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            STANDBY
+          </span>
+        </div>
+
+        <!-- Frame Live Kamera -->
+        <div class="relative w-full aspect-video lg:aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden border border-slate-700 shadow-inner">
+          <video id="proctor-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+          
+          <!-- Placeholder saat kamera belum aktif / ditolak -->
+          <div id="cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-400 text-xs text-center p-4">
+            <p class="font-semibold text-slate-300 mb-1">Kamera Belum Aktif</p>
+            <p>Izinkan akses kamera pada browser untuk mengaktifkan pengawasan.</p>
+          </div>
+
+          <!-- Overlay REC di pojok kiri atas kamera -->
+          <div id="rec-overlay" class="hidden absolute top-2.5 left-2.5 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold tracking-wider text-white">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            LIVE
+          </div>
+
+          <!-- Overlay Status Tatapan di bawah kamera -->
+          <div id="gaze-overlay" class="hidden absolute bottom-2 left-2 right-2 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded text-[11px] font-semibold text-center text-emerald-300">
+            Menunggu deteksi wajah...
+          </div>
+        </div>
+
+        <!-- Status Peringatan / Pelanggaran -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2">
+            <p class="text-[9px] uppercase tracking-wider text-slate-400">Status</p>
+            <p id="status-sesi" class="text-[11px] font-bold text-indigo-300 mt-0.5">Persiapan</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2">
+            <p class="text-[9px] uppercase tracking-wider text-slate-400">Layar</p>
+            <p id="screen-status" class="text-[11px] font-bold text-emerald-400 mt-0.5">Normal</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2">
+            <p class="text-[9px] uppercase tracking-wider text-slate-400">Pelanggaran</p>
+            <p id="violation-count" class="text-[11px] font-bold text-emerald-400 mt-0.5">0x</p>
+          </div>
+        </div>
+
+        <!-- Log Aktivitas Pengawas -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <p class="text-[11px] font-semibold text-slate-300 mb-2">Log Pengawas Real-Time</p>
+          <ul id="proctor-log" class="text-[11px] text-slate-400 space-y-1.5 max-h-36 lg:max-h-44 overflow-y-auto pr-1">
+            <li>• Sistem pengawas siap dijalankan.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tombol Kontrol Kamera di Bawah -->
+      <div class="mt-4 pt-3 border-t border-slate-800">
+        <button type="button" id="btn-toggle-cam"
+          class="w-full text-xs font-semibold py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          Aktifkan Ulang Kamera
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================
+         PANEL KANAN: AREA FORM / SOAL / HASIL / RAPORT
+         ========================================== -->
+    <main class="flex-1 bg-slate-100 h-full overflow-y-auto flex items-start lg:items-center justify-center p-5 md:p-8 lg:p-10">
+      <div id="main-card" class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8 my-auto">
+
+        <!-- Header + Navigasi Tab -->
+        <div class="border-b pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-indigo-600">Portal Tes Training Karyawan</h1>
+            <p class="text-sm text-slate-500">Departemen Training & Development (Onboarding)</p>
+          </div>
+          <div class="no-print flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 self-start">
+            <button type="button" id="tab-tes" onclick="bukaTab('tes')"
+              class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition">
+              Tes Training
+            </button>
+            <button type="button" id="tab-raport" onclick="bukaTab('raport')"
+              class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition">
+              Raport Karyawan
+            </button>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             BAGIAN A: TES TRAINING (START / QUIZ / RESULT)
+             ========================================== -->
+        <div id="section-tes">
+          <!-- HALAMAN 1: FORM IDENTITAS -->
+          <div id="page-start">
+            <form id="form-start" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap"
+                  class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1">Divisi</label>
+                  <select id="input-divisi" required
+                    class="w-full border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="Operasional">Operasional</option>
+                    <option value="Sales & Marketing">Sales & Marketing</option>
+                    <option value="Admin & Finance">Admin & Finance</option>
+                    <option value="IT & Teknologi">IT & Teknologi</option>
+                    <option value="HRD">HRD</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Batch / Angkatan</label>
+                  <input type="text" id="input-batch" value="Batch Desember 2026" required
+                    class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1">Modul Training</label>
+                  <select id="input-modul" required
+                    class="w-full border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="SOP & K3">SOP & K3</option>
+                    <option value="Pengenalan Perusahaan">Pengenalan Perusahaan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Jenis Tes</label>
+                  <select id="input-jenis" required
+                    class="w-full border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="Pre-Test">Pre-Test (Sebelum Materi)</option>
+                    <option value="Post-Test">Post-Test (Sesudah Materi)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-mulai"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition mt-4">
+                Mulai Kerjakan Soal
+              </button>
+            </form>
+            <p id="error-msg" class="text-red-500 text-sm mt-3 hidden"></p>
+          </div>
+
+          <!-- HALAMAN 2: PENGERJAAN SOAL -->
+          <div id="page-quiz" class="hidden">
+            <div class="flex justify-between items-center bg-indigo-50 p-3 rounded-lg mb-5 text-sm">
+              <div>
+                <span class="font-semibold" id="info-peserta"></span>
+              </div>
+              <span class="bg-indigo-600 text-white px-2.5 py-0.5 rounded-full text-xs" id="info-tes"></span>
+            </div>
+
+            <form id="form-quiz" class="space-y-6">
+              <div id="container-soal" class="space-y-5"></div>
+              <button type="submit" id="btn-kumpul"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
+                Kumpulkan Jawaban
+              </button>
+            </form>
+          </div>
+
+          <!-- HALAMAN 3: HASIL -->
+          <div id="page-result" class="hidden text-center py-6">
+            <h2 class="text-xl font-bold mb-1">Tes Selesai!</h2>
+            <p class="text-slate-500 text-sm mb-6" id="res-info"></p>
+
+            <div class="inline-block bg-slate-50 border rounded-2xl px-10 py-6 mb-6">
+              <p class="text-xs uppercase tracking-wider text-slate-400">Skor Akhir</p>
+              <p class="text-5xl font-extrabold text-indigo-600 my-2" id="res-skor">0</p>
+              <p class="text-sm text-slate-600 mb-3" id="res-detail"></p>
+              <span id="res-status" class="px-4 py-1 rounded-full text-sm font-bold"></span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-6" id="res-log-info">Hasil sudah otomatis tersimpan ke database Supabase.</p>
+            <div class="flex flex-wrap gap-3 justify-center">
+              <button type="button" onclick="lihatRaportTerbaru()"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg text-sm font-semibold">
+                Lihat Raport Karyawan
+              </button>
+              <button type="button" onclick="location.reload()"
+                class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2 rounded-lg text-sm font-medium">
+                Kembali ke Awal
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             BAGIAN B: RAPORT KARYAWAN (DARI SUPABASE)
+             ========================================== -->
+        <div id="section-raport" class="hidden space-y-5">
+          <!-- Panel Filter / Pilih Karyawan -->
+          <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end justify-between">
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Nama Karyawan</label>
+              <select id="select-nama" class="w-full border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Memuat daftar karyawan...</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="muatDaftarKaryawan()"
+                class="px-4 py-2 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition">
+                Refresh
+              </button>
+              <button type="button" onclick="window.print()"
+                class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+                Cetak / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Lembar Raport -->
+          <div class="border border-slate-200 rounded-xl p-5 md:p-6 bg-white">
+            <div class="border-b-2 border-indigo-600 pb-3 mb-5 flex justify-between items-start gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">RAPORT HASIL TRAINING</h2>
+                <p class="text-xs text-slate-500">Evaluasi Onboarding Karyawan Baru</p>
+              </div>
+              <span class="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">
+                Dokumen Internal
+              </span>
+            </div>
+
+            <!-- Identitas -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl mb-5 text-sm">
+              <div>
+                <p class="text-[11px] text-slate-400">Nama Lengkap</p>
+                <p class="font-bold truncate" id="r-nama">-</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">Divisi</p>
+                <p class="font-semibold" id="r-divisi">-</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">Batch / Angkatan</p>
+                <p class="font-semibold" id="r-batch">-</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">Rata-rata Skor</p>
+                <p class="font-bold text-indigo-600" id="r-rata">-</p>
+              </div>
+            </div>
+
+            <!-- Tabel Nilai -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-800 text-white text-left">
+                    <th class="p-2.5 rounded-tl-lg">Modul Training</th>
+                    <th class="p-2.5">Jenis Tes</th>
+                    <th class="p-2.5 text-center">Benar</th>
+                    <th class="p-2.5 text-center">Skor</th>
+                    <th class="p-2.5 text-center rounded-tr-lg">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="r-tbody" class="divide-y">
+                  <tr>
+                    <td colspan="5" class="p-6 text-center text-slate-400">Pilih nama karyawan di atas untuk menampilkan raport.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tanda Tangan -->
+            <div class="mt-8 pt-5 border-t grid grid-cols-2 gap-6 text-xs text-center">
+              <div>
+                <p class="text-slate-500 mb-12">Peserta Training,</p>
+                <p class="font-bold border-t border-slate-300 inline-block px-6 pt-1" id="r-ttd-peserta">-</p>
+              </div>
+              <div>
+                <p class="text-slate-500 mb-12">Dept. Training & Development,</p>
+                <p class="font-bold border-t border-slate-300 inline-block px-6 pt-1">Trainer / Admin HRD</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KONFIGURASI SUPABASE
+    // ==========================================
+    const SUPABASE_URL = 'https://paiizbaehdzmjmyyyqnt.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_9MLnexpTVXZkhc626aHkSg_-wxgfIdk';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let dataPeserta = {};
+    let daftarSoal = [];
+    let sedangUjian = false;
+    let jumlahPelanggaran = 0;
+    let semuaDataRaport = [];
+
+    // Variabel deteksi tatapan & layar belah
+    let faceMesh = null;
+    let sedangMendeteksi = false;
+    let waktuTidakFokus = 0;
+    let terakhirCatatTatapan = 0;
+    let terakhirCatatSplit = 0;
+
+    // ==========================================
+    // 2. NAVIGASI TAB TES <-> RAPORT
+    // ==========================================
+    function bukaTab(tab) {
+      const secTes = document.getElementById('section-tes');
+      const secRaport = document.getElementById('section-raport');
+      const btnTes = document.getElementById('tab-tes');
+      const btnRaport = document.getElementById('tab-raport');
+
+      if (tab === 'raport') {
+        secTes.classList.add('hidden');
+        secRaport.classList.remove('hidden');
+        btnRaport.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
+        btnTes.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+        muatDaftarKaryawan();
+      } else {
+        secRaport.classList.add('hidden');
+        secTes.classList.remove('hidden');
+        btnTes.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition';
+        btnRaport.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+      }
+    }
+
+    async function lihatRaportTerbaru() {
+      bukaTab('raport');
+      await muatDaftarKaryawan(dataPeserta.nama || '');
+    }
+
+    async function muatDaftarKaryawan(autoPilihNama = '') {
+      const selectEl = document.getElementById('select-nama');
+      selectEl.innerHTML = '<option value="">Memuat...</option>';
+
+      const { data, error } = await db
+        .from('hasil_training')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        selectEl.innerHTML = `<option value="">Error: ${error.message}</option>`;
+        return;
+      }
+
+      semuaDataRaport = data || [];
+      const namaUnik = [...new Set(semuaDataRaport.map(item => item.nama))];
+
+      if (namaUnik.length === 0) {
+        selectEl.innerHTML = '<option value="">Belum ada data hasil tes</option>';
+        return;
+      }
+
+      selectEl.innerHTML = '<option value="">-- Pilih Nama Karyawan --</option>' +
+        namaUnik.map(nama => `<option value="${nama}">${nama}</option>`).join('');
+
+      if (autoPilihNama && namaUnik.includes(autoPilihNama)) {
+        selectEl.value = autoPilihNama;
+        tampilkanRaport(autoPilihNama);
+      }
+    }
+
+    function tampilkanRaport(nama) {
+      const tbody = document.getElementById('r-tbody');
+
+      if (!nama) {
+        document.getElementById('r-nama').textContent = '-';
+        document.getElementById('r-divisi').textContent = '-';
+        document.getElementById('r-batch').textContent = '-';
+        document.getElementById('r-rata').textContent = '-';
+        document.getElementById('r-ttd-peserta').textContent = '-';
+        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Pilih nama karyawan di atas untuk menampilkan raport.</td></tr>';
+        return;
+      }
+
+      const riwayat = semuaDataRaport.filter(d => d.nama === nama);
+      if (riwayat.length === 0) return;
+
+      const terbaru = riwayat[0];
+      const rata = Math.round(riwayat.reduce((acc, d) => acc + d.skor, 0) / riwayat.length);
+
+      document.getElementById('r-nama').textContent = terbaru.nama;
+      document.getElementById('r-divisi').textContent = terbaru.divisi;
+      document.getElementById('r-batch').textContent = terbaru.batch;
+      document.getElementById('r-rata').textContent = rata;
+      document.getElementById('r-ttd-peserta').textContent = terbaru.nama;
+
+      tbody.innerHTML = riwayat.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-medium">${d.modul}</td>
+          <td class="p-2.5">${d.jenis_tes}</td>
+          <td class="p-2.5 text-center">${d.benar} / ${d.total_soal}</td>
+          <td class="p-2.5 text-center font-bold">${d.skor}</td>
+          <td class="p-2.5 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+              d.status === 'LULUS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+            }">${d.status}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('select-nama').addEventListener('change', (e) => {
+      tampilkanRaport(e.target.value);
+    });
+
+    // ==========================================
+    // 3. SISTEM KAMERA & LOG PENGAWAS
+    // ==========================================
+    const videoEl = document.getElementById('proctor-video');
+    const placeholderEl = document.getElementById('cam-placeholder');
+    const badgeCam = document.getElementById('badge-cam');
+    const recOverlay = document.getElementById('rec-overlay');
+    const gazeOverlay = document.getElementById('gaze-overlay');
+    const logEl = document.getElementById('proctor-log');
+    const violationEl = document.getElementById('violation-count');
+    const screenStatusEl = document.getElementById('screen-status');
+    const splitWarningEl = document.getElementById('split-warning');
+    const statusSesiEl = document.getElementById('status-sesi');
+
+    function tambahLog(pesan, warna = 'text-slate-300') {
+      const jam = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      const li = document.createElement('li');
+      li.className = warna;
+      li.textContent = `[${jam}] ${pesan}`;
+      logEl.prepend(li);
+    }
+
+    function catatPelanggaran(pesan) {
+      jumlahPelanggaran++;
+      violationEl.textContent = `${jumlahPelanggaran}x`;
+      violationEl.className = 'text-[11px] font-bold text-red-400 mt-0.5';
+      tambahLog(pesan, 'text-red-400 font-semibold');
+    }
+
+    // ==========================================
+    // 4. DETEKSI TIDAK NATAP KAMERA (MEDIAPIPE)
+    // ==========================================
+    function inisialisasiFaceMesh() {
+      if (typeof FaceMesh === 'undefined') {
+        gazeOverlay.textContent = 'Library AI belum termuat';
+        return;
+      }
+
+      faceMesh = new FaceMesh({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+      });
+
+      faceMesh.setOptions({
+        maxNumFaces: 1,
+        refineLandmarks: false,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+      });
+
+      faceMesh.onResults((results) => {
+        const now = Date.now();
+        if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) {
+          gazeOverlay.textContent = '⚠️ Wajah tidak terlihat!';
+          gazeOverlay.className = 'absolute bottom-2 left-2 right-2 bg-red-600/85 px-2.5 py-1 rounded text-[11px] font-bold text-center text-white';
+
+          if (waktuTidakFokus === 0) waktuTidakFokus = now;
+          if (sedangUjian && now - waktuTidakFokus > 5000 && now - terakhirCatatTatapan > 10000) {
+            catatPelanggaran('Wajah tidak terlihat di kamera!');
+            terakhirCatatTatapan = now;
+          }
+          return;
+        }
+
+        const lm = results.multiFaceLandmarks[0];
+        const noseX = lm[1].x;
+        const leftCheekX = lm[234].x;
+        const rightCheekX = lm[454].x;
+        const lebarWajah = rightCheekX - leftCheekX;
+        const rasioHorizontal = lebarWajah > 0 ? (noseX - leftCheekX) / lebarWajah : 0.5;
+
+        // Rentang longgar agar tidak terlalu sensitif (0.18 - 0.82)
+        const sedangMenoleh = rasioHorizontal < 0.18 || rasioHorizontal > 0.82;
+
+        if (sedangMenoleh) {
+          gazeOverlay.textContent = '⚠️ Harap tatap ke arah kamera';
+          gazeOverlay.className = 'absolute bottom-2 left-2 right-2 bg-amber-600/90 px-2.5 py-1 rounded text-[11px] font-bold text-center text-white';
+
+          if (waktuTidakFokus === 0) waktuTidakFokus = now;
+          if (sedangUjian && now - waktuTidakFokus > 5000 && now - terakhirCatatTatapan > 10000) {
+            catatPelanggaran('Peserta tidak menatap kamera!');
+            terakhirCatatTatapan = now;
+          }
+        } else {
+          waktuTidakFokus = 0;
+          gazeOverlay.textContent = '✓ Fokus ke kamera';
+          gazeOverlay.className = 'absolute bottom-2 left-2 right-2 bg-emerald-600/80 px-2.5 py-1 rounded text-[11px] font-semibold text-center text-white';
+        }
+      });
+
+      setInterval(async () => {
+        if (!faceMesh || sedangMendeteksi || videoEl.readyState < 2) return;
+        sedangMendeteksi = true;
+        try {
+          await faceMesh.send({ image: videoEl });
+        } catch (e) { /* abaikan frame error */ }
+        sedangMendeteksi = false;
+      }, 350);
+    }
+
+    async function aktifkanKamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        videoEl.srcObject = stream;
+        placeholderEl.classList.add('hidden');
+        recOverlay.classList.remove('hidden');
+        gazeOverlay.classList.remove('hidden');
+        badgeCam.className = 'flex items-center gap-1.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full';
+        badgeCam.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> AKTIF';
+        tambahLog('Kamera & deteksi tatapan aktif.', 'text-emerald-400');
+
+        if (!faceMesh) inisialisasiFaceMesh();
+      } catch (err) {
+        placeholderEl.classList.remove('hidden');
+        recOverlay.classList.add('hidden');
+        gazeOverlay.classList.add('hidden');
+        badgeCam.className = 'flex items-center gap-1.5 text-[11px] font-semibold bg-red-500/20 text-red-300 border border-red-500/40 px-2.5 py-1 rounded-full';
+        badgeCam.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400"></span> MATI';
+        tambahLog('Akses kamera ditolak / tidak ditemukan.', 'text-red-400');
+      }
+    }
+
+    aktifkanKamera();
+    document.getElementById('btn-toggle-cam').addEventListener('click', aktifkanKamera);
+
+    // ==========================================
+    // 5. DETEKSI LAYAR BELAH (LAPTOP & HP)
+    // ==========================================
+    function cekLayarBelah() {
+      const availW = window.screen.availWidth || window.screen.width;
+      const availH = window.screen.availHeight || window.screen.height;
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+
+      const rasioLebar = winW / availW;
+      const rasioTinggi = winH / availH;
+
+      const isSplit = rasioLebar < 0.80 || rasioTinggi < 0.65;
+
+      if (isSplit) {
+        splitWarningEl.classList.remove('hidden');
+        screenStatusEl.textContent = 'Split!';
+        screenStatusEl.className = 'text-[11px] font-bold text-red-400 mt-0.5';
+
+        const now = Date.now();
+        if (sedangUjian && now - terakhirCatatSplit > 6000) {
+          catatPelanggaran('Terdeteksi layar belah / split-screen!');
+          terakhirCatatSplit = now;
+        }
+      } else {
+        splitWarningEl.classList.add('hidden');
+        screenStatusEl.textContent = 'Normal';
+        screenStatusEl.className = 'text-[11px] font-bold text-emerald-400 mt-0.5';
+      }
+    }
+
+    window.addEventListener('resize', cekLayarBelah);
+    setInterval(cekLayarBelah, 2000);
+    cekLayarBelah();
+
+    document.addEventListener('visibilitychange', () => {
+      if (sedangUjian && document.hidden) {
+        catatPelanggaran('Peserta meninggalkan tab tes!');
+      }
+    });
+
+    // ==========================================
+    // 6. SAAT KLIK "MULAI KERJAKAN"
+    // ==========================================
+    document.getElementById('form-start').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-mulai');
+      const errEl = document.getElementById('error-msg');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memuat soal...';
+
+      dataPeserta = {
+        nama: document.getElementById('input-nama').value.trim(),
+        divisi: document.getElementById('input-divisi').value,
+        batch: document.getElementById('input-batch').value.trim(),
+        modul: document.getElementById('input-modul').value,
+        jenis_tes: document.getElementById('input-jenis').value
+      };
+
+      const { data, error } = await db
+        .from('soal')
+        .select('*')
+        .eq('modul', dataPeserta.modul);
+
+      btn.disabled = false;
+      btn.textContent = 'Mulai Kerjakan Soal';
+
+      if (error) {
+        errEl.textContent = 'Gagal koneksi ke Supabase: ' + error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        errEl.textContent = `Belum ada soal untuk modul "${dataPeserta.modul}" di database.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      daftarSoal = data;
+      tampilkanSoal();
+    });
+
+    // ==========================================
+    // 7. TAMPILKAN DAFTAR SOAL
+    // ==========================================
+    function tampilkanSoal() {
+      sedangUjian = true;
+      statusSesiEl.textContent = 'Ujian';
+      statusSesiEl.className = 'text-[11px] font-bold text-amber-300 mt-0.5';
+      tambahLog(`Tes dimulai oleh ${dataPeserta.nama} (${dataPeserta.modul}).`, 'text-indigo-300');
+
+      document.getElementById('page-start').classList.add('hidden');
+      document.getElementById('page-quiz').classList.remove('hidden');
+      document.getElementById('info-peserta').textContent = `${dataPeserta.nama} (${dataPeserta.divisi})`;
+      document.getElementById('info-tes').textContent = `${dataPeserta.jenis_tes} • ${dataPeserta.modul}`;
+
+      const container = document.getElementById('container-soal');
+      container.innerHTML = daftarSoal.map((s, idx) => `
+        <div class="border rounded-xl p-4 bg-slate-50">
+          <p class="font-medium mb-3">${idx + 1}. ${s.pertanyaan}</p>
+          <div class="space-y-2 text-sm">
+            ${['A', 'B', 'C', 'D'].map(huruf => `
+              <label class="flex items-center gap-2 p-2 bg-white border rounded-lg cursor-pointer hover:border-indigo-400">
+                <input type="radio" name="soal_${s.id}" value="${huruf}" required class="accent-indigo-600" />
+                <span><strong>${huruf}.</strong> ${s['opsi_' + huruf.toLowerCase()]}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 8. HITUNG SKOR & SIMPAN KE DATABASE
+    // ==========================================
+    document.getElementById('form-quiz').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-kumpul');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan hasil...';
+
+      let benar = 0;
+      daftarSoal.forEach((s) => {
+        const terpilih = document.querySelector(`input[name="soal_${s.id}"]:checked`);
+        if (terpilih && terpilih.value.toUpperCase() === s.kunci.toUpperCase()) {
+          benar++;
+        }
+      });
+
+      const total_soal = daftarSoal.length;
+      const skor = Math.round((benar / total_soal) * 100);
+      const status = skor >= 75 ? 'LULUS' : 'REMEDIAL';
+
+      const { error } = await db.from('hasil_training').insert([{
+        nama: dataPeserta.nama,
+        divisi: dataPeserta.divisi,
+        batch: dataPeserta.batch,
+        jenis_tes: dataPeserta.jenis_tes,
+        modul: dataPeserta.modul,
+        skor: skor,
+        benar: benar,
+        total_soal: total_soal,
+        status: status
+      }]);
+
+      if (error) {
+        alert('Gagal menyimpan hasil ke database: ' + error.message);
+        btn.disabled = false;
+        btn.textContent = 'Kumpulkan Jawaban';
+        return;
+      }
+
+      sedangUjian = false;
+      statusSesiEl.textContent = 'Selesai';
+      statusSesiEl.className = 'text-[11px] font-bold text-emerald-400 mt-0.5';
+      tambahLog(`Tes selesai. Skor: ${skor} (${status}). Total pelanggaran: ${jumlahPelanggaran}x`, 'text-emerald-400');
+
+      document.getElementById('page-quiz').classList.add('hidden');
+      document.getElementById('page-result').classList.remove('hidden');
+      document.getElementById('res-info').textContent = `${dataPeserta.nama} • ${dataPeserta.modul} (${dataPeserta.jenis_tes})`;
+      document.getElementById('res-skor').textContent = skor;
+      document.getElementById('res-detail').textContent = `Benar ${benar} dari ${total_soal} soal`;
+      document.getElementById('res-log-info').textContent = `Tersimpan di Supabase • Total pelanggaran tercatat: ${jumlahPelanggaran}x`;
+
+      const statusBadge = document.getElementById('res-status');
+      statusBadge.textContent = status;
+      statusBadge.className = status === 'LULUS'
+        ? 'px-4 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700'
+        : 'px-4 py-1 rounded-full text-sm font-bold bg-red-100 text-red-700';
+    });
+  </script>
+</body>
+</html>
