@@ -8,7 +8,10 @@
   if (asli) {
     window.db = { from: (t) => t !== 'hasil_training' ? asli.from(t) : { select: (s) => ({ order: async (c, o) => {
       const r = await asli.from(t).select(s).order(c, o);
-      hasil = (r.data || []).filter((d) => !tgl || hari(d.created_at) === tgl);
+      // tanggal hanya menentukan PESERTA yang tampil; nilainya diambil dari semua tanggal
+      const semua = r.data || [];
+      const ikut = new Set(semua.filter((d) => !tgl || hari(d.created_at) === tgl).map((d) => norm(d.nik)));
+      hasil = semua.filter((d) => ikut.has(norm(d.nik)));
       return { ...r, data: hasil };
     } }) } };
   }
@@ -17,6 +20,8 @@
   const norm = (n) => String(n || '').trim().toUpperCase();
   const tglDari = (nik) => tgl || (hasil.find((d) => norm(d.nik) === nik) ? hari(hasil.find((d) => norm(d.nik) === nik).created_at) : '');
   const simpanan = {};
+  // isian B, C, D: satu catatan per NIK, pakai tanggal tersimpan yang paling baru
+  const tglNilai = (nik) => Object.keys(simpanan).filter((k) => k.startsWith(nik + '|')).map((k) => k.split('|')[1]).sort().pop() || tglDari(nik);
   let nikAktif = '', posisi = 0;
   const timers = {};
 
@@ -34,8 +39,8 @@
   const centang = (tipe) => all(`#rv-d [data-${tipe}]`).filter((x) => x.checked).map((x) => +x.dataset[tipe]);
   function ubah() {
     if (!nikAktif) return;
-    const data = { c: all('#rv-c input').map((i) => jumlah(i.value) || ''), d: centang('p'), k: centang('k'), b: $('deduct-b-input').value };
-    const nik = nikAktif, t = tglDari(nik);
+    const data = { c: all('#rv-c input').map((i) => jumlah(i.value) || ''), d: centang('p'), k: centang('k') };
+    const nik = nikAktif, t = tglNilai(nik);
     simpanan[nik + '|' + t] = data;
     $('rv-status').textContent = 'Menyimpan...';
     clearTimeout(timers[nik]);
@@ -64,14 +69,12 @@
     nikAktif = nik;
     const sel = $('select-karyawan');
     sel.value = nik; sel.dispatchEvent(new Event('change'));
-    const t = tglDari(nik), d = simpanan[nik + '|' + t] || {};
+    const t = tglDari(nik), d = simpanan[nik + '|' + tglNilai(nik)] || {};
     all('#rv-c input').forEach((inp, i) => {
       // data lama sempat menyimpan nilai fatal (negatif)
       const v = Number(d.c?.[i]) || 0, n = v < 0 ? jumlah(v) : v;
       inp.value = n ? -5 * n : ''; isiDefect(i, n || '');
     });
-    $('deduct-b-input').value = d.b || '';
-    $('deduct-b-input').dispatchEvent(new Event('input'));
     [['p', 'proc-toggle', d.d], ['k', 'key-toggle', d.k]].forEach(([tipe, cls, arr]) => all(`#rv-d [data-${tipe}]`).forEach((x) => {
       x.checked = !!arr?.includes(+x.dataset[tipe]); toggle(cls, x.dataset[tipe], x.checked);
     }));
@@ -187,7 +190,6 @@
       if (qs.get('nik')) p.set('nik', nikAktif);
       back.href = `trainer.html?${p}#raport`;
     });
-    $('deduct-b-input').addEventListener('input', (e) => { if (e.isTrusted) ubah(); });
     $('rv-c').onchange = (e) => { const n = jumlah(e.target.value); e.target.value = n ? -5 * n : ''; };
     $('rv-c').oninput = (e) => { isiDefect(all('#rv-c input').indexOf(e.target), jumlah(e.target.value) || ''); ubah(); };
     $('rv-d').onchange = (e) => { const p = e.target.dataset.p; toggle(p !== undefined ? 'proc-toggle' : 'key-toggle', p ?? e.target.dataset.k, e.target.checked); ubah(); };

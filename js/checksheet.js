@@ -36,8 +36,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const modal = document.createElement('div');
   modal.id = 'cs-modal'; modal.className = 'no-print'; modal.hidden = true;
-  modal.innerHTML = `<div><header><h3>Input Cycle Time</h3><p id="cs-siapa"></p></header><section><label class="hari">Hari ke- <select id="cs-hari">${H.map((h) => `<option>${h}</option>`).join('')}</select></label><small>Satuan detik, maksimal 144</small>
-    <div class="grid">${urut(10).map((i) => `<label>Tes ${i + 1}<input type="number" inputmode="decimal" min="1" max="144" step="any" placeholder="detik" data-i="${i}"></label>`).join('')}</div><p id="cs-pesan" role="alert"></p><button type="button" id="cs-tutup">Selesai</button></section></div>`;
+  modal.innerHTML = `<div><header><h3>Input Cycle Time</h3><p id="cs-siapa"></p></header><section><label class="hari">Hari ke- <select id="cs-hari">${H.map((h) => `<option>${h}</option>`).join('')}</select></label><small>Satuan detik</small>
+    <div class="grid">${urut(10).map((i) => `<label>Tes ${i + 1}<input type="number" inputmode="decimal" min="1" step="any" placeholder="detik" data-i="${i}"></label>`).join('')}</div><p id="cs-pesan" role="alert"></p><button type="button" id="cs-tutup">Selesai</button></section></div>`;
   document.body.appendChild(modal);
 
   const tab = document.createElement('div');
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sheet.querySelectorAll('.pilih').forEach((c) => c.classList.toggle('on', d[c.dataset.k] === c.dataset.v));
     sheet.querySelectorAll('[data-ct]').forEach((c) => { c.textContent = d[c.dataset.ct] || ''; });
     H.forEach((h) => {
-      const w = urut(10).map((i) => Number(d[`c${h}-${i}`])).filter((v) => v > 0 && v <= 144);
+      const w = urut(10).map((i) => Number(d[`c${h}-${i}`])).filter((v) => v > 0);
       const el = $('ct-test-' + h);
       el.value = w.length ? Math.min(...w) : '';
       el.dispatchEvent(new Event('input'));
@@ -126,8 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
   modal.addEventListener('change', (e) => {
     const x = e.target;
     if (!x.dataset.i) return;
-    const salah = x.value !== '' && !(Number(x.value) > 0 && Number(x.value) <= 144);
-    $('cs-pesan').textContent = salah ? `Tes ${Number(x.dataset.i) + 1}: ${x.value} ditolak. Isi lebih dari 0, maksimal 144 detik.` : '';
+    const salah = x.value !== '' && !(Number(x.value) > 0);
+    $('cs-pesan').textContent = salah ? `Tes ${Number(x.dataset.i) + 1}: ${x.value} ditolak. Isi lebih dari 0 detik.` : '';
     if (salah) x.value = '';
     ubah(`c${$('cs-hari').value}-${x.dataset.i}`, x.value);
   });

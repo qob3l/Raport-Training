@@ -390,10 +390,10 @@ function perTanggal(id) {
   return t ? semuaHasil.filter((d) => hariLokal(d.created_at) === t) : semuaHasil;
 }
 
-// Sama dengan hitungan lembar rapor: 100 + A + B + C + D, per peserta per tanggal
+// Sama dengan hitungan lembar rapor: 100 + A + B + C + D, per peserta (semua tanggal)
 const POLA_TES = [/def.*(sub|suba|setting)/, /def.*taping/, /general/, /wire/, /material/, /sub assy|suba/];
-function hitungTotalRapor(nik, tgl) {
-  const milik = semuaHasil.filter((d) => nikDari(d) === nik && hariLokal(d.created_at) === tgl);
+function hitungTotalRapor(nik) {
+  const milik = semuaHasil.filter((d) => nikDari(d) === nik);
   const fa = (d) => (/final|^fa$/i.test(String(d.nama_area || '').trim()) ? 0 : 1);
   milik.sort((a, b) => fa(a) - fa(b));
   const slot = new Map();
@@ -406,8 +406,12 @@ function hitungTotalRapor(nik, tgl) {
   if (!slot.size) return null;
   const rata = Math.round(([...slot.values()].reduce((s, v) => s + v, 0) / slot.size) * 10) / 10;
   const a = rata >= 95.1 ? 0 : rata >= 90.1 ? -1 : rata >= 85.1 ? -2 : rata >= 80 ? -5 : -10;
-  const isi = semuaRapor.find((r) => r.nik === nik && r.tanggal === tgl)?.data || {};
-  const b = -Math.abs(Number(isi.b) || 0);
+  const isi = semuaRapor.filter((r) => r.nik === nik).sort((x, y) => String(x.tanggal).localeCompare(String(y.tanggal))).pop()?.data || {};
+  // B: waktu tercepat Test 1-3 (= tercepat dari semua input hari 1-3 di check sheet), target 144 detik
+  const neop = semuaRapor.find((r) => r.nik === 'NEOP|' + nik)?.data || {};
+  const waktu = Object.keys(neop).filter((k) => /^c[123]-/.test(k)).map((k) => Number(neop[k])).filter((v) => v > 0);
+  const persen = waktu.length ? Math.round((2 - Math.min(...waktu) / 144) * 1000) / 10 : 100;
+  const b = persen >= 100 ? 0 : persen > 90 ? -1 : persen > 80 ? -2 : persen > 70 ? -5 : -10;
   const c = (isi.c || []).reduce((s, v) => s - 5 * (Number(v) || 0), 0);
   return Math.round((100 + a + b + c - (isi.d || []).length - 3 * (isi.k || []).length) * 10) / 10;
 }
