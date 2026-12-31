@@ -384,27 +384,62 @@ function updatePerQuestionFeedback(soal, chosenLetter) {
   const card = document.getElementById(`card-soal-${soal.id}`);
   if (!card) return;
 
-  let fb = card.querySelector('.jai-q-feedback');
-  if (!fb) {
-    fb = document.createElement('div');
-    fb.className = 'jai-q-feedback mt-3 text-xs font-semibold px-3 py-2 rounded-lg border';
-    card.appendChild(fb);
-  }
-
-  const bobot = getBobotSoal(soal);
-  if (!soal.kunci_jawaban) {
-    fb.className = 'jai-q-feedback mt-3 text-xs font-medium px-3 py-2 rounded-lg border bg-slate-50 border-slate-200 text-slate-600';
-    fb.textContent = `Jawaban ${chosenLetter} tercatat (menunggu verifikasi kunci server).`;
-    return;
-  }
+  const fb = card.querySelector('.jai-q-feedback');
 
   const benar = String(chosenLetter).toUpperCase() === String(soal.kunci_jawaban).toUpperCase();
   if (benar) {
     fb.className = 'jai-q-feedback mt-3 text-xs font-semibold px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-300 text-emerald-700';
-    fb.textContent = `Benar (+${formatAngka(bobot)} poin pembenar).`;
+    fb.textContent = '✓ Benar';
   } else {
     fb.className = 'jai-q-feedback mt-3 text-xs font-semibold px-3 py-2 rounded-lg border bg-red-50 border-red-300 text-red-700';
-    fb.textContent = `Kurang tepat (0 poin). Kunci: ${escapeHtml(soal.kunci_jawaban)}.`;
+    fb.textContent = `✗ Salah. Kunci jawaban: ${soal.kunci_jawaban}`;
+  }
+
+  // Pilihan yang benar diberi warna hijau (warna pilihan bawaan tema adalah merah)
+  const radioKunci = card.querySelector(`input[value="${soal.kunci_jawaban}"]`);
+  if (radioKunci) {
+    const label = radioKunci.closest('label');
+    label.style.setProperty('background-color', '#ecfdf5', 'important');
+    label.style.setProperty('border-color', '#047857', 'important');
+    radioKunci.style.setProperty('accent-color', '#047857', 'important');
+  }
+}
+
+// Kunci pilihan, ambil kunci jawaban dari server, lalu tampilkan benar/salah.
+// Pilihan dikunci supaya jawaban tidak bisa diganti setelah kuncinya terlihat.
+async function periksaJawaban(soal, chosenLetter) {
+  const card = document.getElementById(`card-soal-${soal.id}`);
+  if (!card) return;
+  const radios = card.querySelectorAll('input[type="radio"]');
+  radios.forEach((r) => { r.disabled = true; });
+
+  let fb = card.querySelector('.jai-q-feedback');
+  if (!fb) {
+    fb = document.createElement('div');
+    fb.setAttribute('role', 'status');
+    card.appendChild(fb);
+  }
+  fb.className = 'jai-q-feedback mt-3 text-xs font-medium px-3 py-2 rounded-lg border bg-slate-50 border-slate-200 text-slate-600';
+  fb.textContent = 'Memeriksa jawaban...';
+
+  try {
+    const { data, error } = await window.db.rpc('kunci_soal', { p_soal_id: String(soal.id) });
+    if (error) throw error;
+    if (!data) throw new Error('Kunci jawaban soal ini belum diisi');
+    soal.kunci_jawaban = String(data).trim().toUpperCase();
+    updatePerQuestionFeedback(soal, chosenLetter);
+    renderLiveScoreSummary();
+  } catch (err) {
+    // Jawaban tetap tercatat, jadi ujian masih bisa dilanjutkan dan dikirim
+    console.error('Gagal memeriksa jawaban:', err);
+    radios.forEach((r) => { r.disabled = false; });
+    fb.textContent = `Jawaban ${chosenLetter} tercatat, tetapi benar/salahnya belum bisa dicek. `;
+    const btnCek = document.createElement('button');
+    btnCek.type = 'button';
+    btnCek.className = 'underline font-semibold';
+    btnCek.textContent = 'Cek lagi';
+    btnCek.addEventListener('click', () => periksaJawaban(soal, chosenLetter));
+    fb.appendChild(btnCek);
   }
 }
 
@@ -449,7 +484,7 @@ function tampilkanHalamanUjian() {
       if (card) card.classList.remove('border-red-400', 'bg-red-50/40');
       const soalId = ev.target.name.replace(/^soal_/, '');
       const soalObj = daftarSoal.find((item) => String(item.id) === String(soalId));
-      if (soalObj) updatePerQuestionFeedback(soalObj, ev.target.value);
+      if (soalObj) periksaJawaban(soalObj, ev.target.value);
       updateProgress();
       renderLiveScoreSummary();
       simpanDraftJawaban();
@@ -459,7 +494,7 @@ function tampilkanHalamanUjian() {
   if (muatDraftJawaban()) {
     daftarSoal.forEach((s) => {
       const chosen = document.querySelector(`input[name="soal_${s.id}"]:checked`);
-      if (chosen) updatePerQuestionFeedback(s, chosen.value);
+      if (chosen) periksaJawaban(s, chosen.value);
     });
     showToast('Draf jawaban sebelumnya dipulihkan.', 'info');
   }
