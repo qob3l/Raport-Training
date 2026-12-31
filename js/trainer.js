@@ -12,6 +12,7 @@ let masterAreas = [];
 let masterJobdesks = [];
 let masterTests = [];
 let semuaHasil = [];
+let semuaRapor = [];
 let soalAktif = [];
 let padTrainer = null;
 let sedangDinilai = null;
@@ -25,7 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
   bindEvents();
 
   if (sessionStorage.getItem(SESSION_KEY) === 'true') {
-    tampilkanDashboard();
+    const dimuat = tampilkanDashboard();
+    if (location.hash === '#raport') {
+      pilihTab('raport');
+      dimuat.then(() => setTimeout(pulihkanPilihanRapor));
+    }
   } else {
     tampilkanLogin();
   }
@@ -36,6 +41,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+function pulihkanPilihanRapor() {
+  const p = new URLSearchParams(location.search);
+  const tanggal = document.getElementById('raport-tanggal');
+  if (!p.get('tanggal')) return;
+  tanggal.value = p.get('tanggal');
+  tanggal.dispatchEvent(new Event('change'));
+  const row = semuaHasil.find((d) => nikDari(d) === p.get('nik'));
+  if (!row) return;
+  document.getElementById('raport-select-nik').value = nikDari(row);
+  document.getElementById('raport-search-nik').value = nikDari(row);
+  renderRaport();
+}
 
 function tampilkanLogin() {
   document.getElementById('view-dashboard').classList.add('hidden');
@@ -85,7 +103,16 @@ function bindEvents() {
   // Filter Rekap
   document.getElementById('filter-search').addEventListener('input', renderTabelRekap);
   document.getElementById('filter-area').addEventListener('change', renderTabelRekap);
-  document.getElementById('filter-status').addEventListener('change', renderTabelRekap);
+  const tglF = document.getElementById('filter-tanggal');
+  tglF.addEventListener('change', renderStatistikDanRekap);
+  document.getElementById('btn-semua-tgl').addEventListener('click', () => { tglF.value = ''; renderStatistikDanRekap(); });
+  document.getElementById('raport-tanggal').addEventListener('change', renderRaport);
+  document.querySelectorAll('[data-unduh]').forEach((b) => b.addEventListener('click', () => {
+    const t = document.getElementById('raport-tanggal').value;
+    if (!t) return showToast('Pilih tanggal dulu.', 'warning');
+    window.open(`rapor-fa-sa.html?tanggal=${t}&aksi=${b.dataset.unduh}`, '_blank');
+  }));
+  ['tes-area', 'tes-jobdesk'].forEach((id) => document.getElementById(id).addEventListener('change', renderMasterLists));
 
   // Event delegasi tombol tabel rekap
   document.getElementById('tbody-rekap').addEventListener('click', (e) => {
@@ -94,12 +121,8 @@ function bindEvents() {
     const btnHapus = e.target.closest('[data-action="hapus-hasil"]');
     if (btnNilai) bukaModalNilai(btnNilai.dataset.id);
     if (btnRaport) {
-      const nik = String(btnRaport.dataset.nik || '').trim().toUpperCase();
-      const row = semuaHasil.find((d) => String(d.nik || '').trim().toUpperCase() === nik);
-      pilihTab('raport');
-      document.getElementById('raport-select-nik').value = nik;
-      document.getElementById('raport-search-nik').value = row ? `${nik} — ${row.nama || nik}` : nik;
-      renderRaport();
+      const row = semuaHasil.find((d) => String(d.id) === btnRaport.dataset.id);
+      if (row) location.href = `rapor-fa-sa.html?tanggal=${hariLokal(row.created_at)}&nik=${encodeURIComponent(nikDari(row))}`;
     }
     if (btnHapus) hapusHasilTraining(btnHapus.dataset.id);
   });
@@ -108,29 +131,31 @@ function bindEvents() {
   document.getElementById('raport-select-nik').addEventListener('change', renderRaport);
   document.getElementById('raport-filter-area').addEventListener('change', renderRaport);
   bindRaportNikSearch();
-  document.getElementById('btn-print-raport').addEventListener('click', () => {
-    const nik = document.getElementById('raport-select-nik').value;
-    if (!nik) {
-      showToast('Cari dan pilih NIK karyawan terlebih dahulu.', 'warning');
-      return;
-    }
-    // Muat lembar SA di bingkai tersembunyi; lembar itu membuka jendela print sendiri
-    document.getElementById('frame-cetak-sa')?.remove();
-    const frame = document.createElement('iframe');
-    frame.id = 'frame-cetak-sa';
-    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:600px;height:850px;border:0;';
-    frame.src = `rapor-fa-sa.html?nik=${encodeURIComponent(nik)}&print=1`;
-    document.body.appendChild(frame);
-    showToast('Menyiapkan lembar SA...', 'success');
+  // Tanggal menyesuaikan NIK yang dipilih, dan sebaliknya
+  const cariNik = document.getElementById('raport-search-nik');
+  const pilihan = document.getElementById('raport-select-nik');
+  const tanggal = document.getElementById('raport-tanggal');
+  cariNik.addEventListener('input', () => {
+    const punya = semuaHasil.filter((d) => nikDari(d) === pilihan.value);
+    if (!pilihan.value || !punya.length || punya.some((d) => hariLokal(d.created_at) === tanggal.value)) return;
+    tanggal.value = hariLokal(punya[0].created_at);
+    tanggal.dispatchEvent(new Event('change'));
   });
-
-  document.getElementById('btn-isi-sa')?.addEventListener('click', () => {
+  tanggal.addEventListener('change', () => {
+    const ada = semuaHasil.some((d) => nikDari(d) === pilihan.value && hariLokal(d.created_at) === tanggal.value);
+    if (!pilihan.value || !tanggal.value || ada) return;
+    cariNik.value = '';
+    pilihan.value = '';
+    renderRaport();
+  });
+  document.getElementById('btn-isi-sa').addEventListener('click', () => {
     const nik = document.getElementById('raport-select-nik').value;
-    if (!nik) {
-      showToast('Cari dan pilih NIK karyawan terlebih dahulu.', 'warning');
-      return;
-    }
-    window.open(`rapor-fa-sa.html?nik=${encodeURIComponent(nik)}`, '_blank');
+    let tgl = document.getElementById('raport-tanggal').value;
+    const punya = semuaHasil.find((d) => nikDari(d) === nik);
+    if (!tgl && punya) tgl = hariLokal(punya.created_at);
+    if (!tgl) return showToast('Pilih tanggal atau NIK dulu.', 'warning');
+    if (!semuaHasil.some((d) => hariLokal(d.created_at) === tgl)) return showToast('Tidak ada peserta di tanggal ini.', 'warning');
+    location.href = `rapor-fa-sa.html?tanggal=${tgl}${nik ? `&nik=${encodeURIComponent(nik)}` : ''}`;
   });
 
   // Modal Nilai & TTD
@@ -256,6 +281,8 @@ async function muatSemuaData() {
   masterJobdesks = resJob.data || [];
   masterTests = resTes.data || [];
   semuaHasil = resHasil.data || [];
+  const resRapor = await window.db.from('rapor_penilaian').select('*');
+  semuaRapor = resRapor.data || [];
 
   renderDropdownAreaSemua();
   renderStatistikDanRekap();
@@ -357,88 +384,61 @@ function getSkorAkhir(row) {
   return Number(row.skor || 0);
 }
 
+const hariLokal = (v) => new Date(v).toLocaleDateString('en-CA');
+function perTanggal(id) {
+  const t = document.getElementById(id).value;
+  return t ? semuaHasil.filter((d) => hariLokal(d.created_at) === t) : semuaHasil;
+}
+
+// Sama dengan hitungan lembar rapor: 100 + A + B + C + D, per peserta per tanggal
+const POLA_TES = [/def.*(sub|suba|setting)/, /def.*taping/, /general/, /wire/, /material/, /sub assy|suba/];
+function hitungTotalRapor(nik, tgl) {
+  const milik = semuaHasil.filter((d) => nikDari(d) === nik && hariLokal(d.created_at) === tgl);
+  const fa = (d) => (/final|^fa$/i.test(String(d.nama_area || '').trim()) ? 0 : 1);
+  milik.sort((a, b) => fa(a) - fa(b));
+  const slot = new Map();
+  milik.forEach((d) => {
+    const nama = String(d.nama_tes || '').toLowerCase().replace(/deff/g, 'def').replace(/[^a-z0-9]+/g, ' ');
+    const i = POLA_TES.findIndex((p, n) => p.test(nama) && !(n === 5 && nama.includes('def')));
+    const skor = d.skor_teori ?? d.skor;
+    if (i >= 0 && !slot.has(i) && skor !== null && skor !== undefined && skor !== '') slot.set(i, Number(skor));
+  });
+  if (!slot.size) return null;
+  const rata = Math.round(([...slot.values()].reduce((s, v) => s + v, 0) / slot.size) * 10) / 10;
+  const a = rata >= 95.1 ? 0 : rata >= 90.1 ? -1 : rata >= 85.1 ? -2 : rata >= 80 ? -5 : -10;
+  const isi = semuaRapor.find((r) => r.nik === nik && r.tanggal === tgl)?.data || {};
+  const b = -Math.abs(Number(isi.b) || 0);
+  const c = (isi.c || []).reduce((s, v) => s - 5 * (Number(v) || 0), 0);
+  return Math.round((100 + a + b + c - (isi.d || []).length - 3 * (isi.k || []).length) * 10) / 10;
+}
+
 function renderStatistikDanRekap() {
-  const nikUnik = new Set(semuaHasil.map((d) => String(d.nik || '').trim().toUpperCase()).filter(Boolean));
-  const lulus = semuaHasil.filter((d) => d.status === 'LULUS').length;
-  const remedial = semuaHasil.filter((d) => d.status !== 'LULUS').length;
-
-  document.getElementById('stat-peserta').textContent = nikUnik.size;
-  document.getElementById('stat-tes').textContent = semuaHasil.length;
-  document.getElementById('stat-lulus').textContent = lulus;
-  document.getElementById('stat-remedial').textContent = remedial;
-
+  const data = perTanggal('filter-tanggal');
+  const set = (id, v) => { document.getElementById(id).textContent = v; };
+  set('stat-peserta', new Set(data.map((d) => String(d.nik || '').trim().toUpperCase()).filter(Boolean)).size);
+  set('stat-tes', data.length);
   renderTabelRekap();
 }
 
 function renderTabelRekap() {
-  const keyword = document.getElementById('filter-search').value.trim().toLowerCase();
-  const filterArea = document.getElementById('filter-area').value;
-  const filterStatus = document.getElementById('filter-status').value;
-
-  const filtered = semuaHasil.filter((d) => {
-    const cocokCari = !keyword
-      || String(d.nama || '').toLowerCase().includes(keyword)
-      || String(d.nik || '').toLowerCase().includes(keyword);
-    const cocokArea = !filterArea || d.nama_area === filterArea;
-    const cocokStatus = !filterStatus || d.status === filterStatus;
-    return cocokCari && cocokArea && cocokStatus;
-  });
-
-  const tbody = document.getElementById('tbody-rekap');
-  if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">Tidak ada data yang sesuai filter.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = filtered.map((d) => {
-    const skorTeori = d.skor_teori !== null && d.skor_teori !== undefined ? d.skor_teori : d.skor;
-    const skorAkhir = getSkorAkhir(d);
-    const nikUpper = String(d.nik || '').trim().toUpperCase();
-    const tabBadge = Number(d.jumlah_pindah_tab || 0) > 0
-      ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">Tab ${escapeHtml(d.jumlah_pindah_tab)}x</span>`
-      : '';
-    const ttdInfo = d.ttd_trainer
-      ? '<span class="block text-[10px] text-emerald-600 font-medium mt-0.5">✓ TTD Trainer</span>'
-      : '<span class="block text-[10px] text-amber-600 mt-0.5">Belum TTD</span>';
-
-    return `
-      <tr class="hover:bg-slate-50">
-        <td class="p-3">
-          <div class="font-bold text-slate-800">${escapeHtml(d.nama)}</div>
-          <div class="text-[11px] text-slate-500">${escapeHtml(nikUpper || '-')}</div>
-        </td>
-        <td class="p-3">
-          <div class="text-xs font-semibold text-indigo-700">${escapeHtml(d.nama_area || '-')} • ${escapeHtml(d.nama_jobdesk || '-')}</div>
-          <div class="text-xs text-slate-600">${escapeHtml(d.nama_tes || 'Tes Lama (Pre-Update)')}${tabBadge}</div>
-        </td>
-        <td class="p-3 text-center text-[11px] text-slate-600 whitespace-nowrap">${escapeHtml(formatTanggal(d.created_at))}</td>
-        <td class="p-3 text-center font-medium">${escapeHtml(formatAngka(skorTeori))}</td>
-        <td class="p-3 text-center text-slate-600">${escapeHtml(formatAngka(d.skor_praktik))}</td>
-        <td class="p-3 text-center font-bold text-slate-900">${escapeHtml(formatAngka(skorAkhir))}</td>
-        <td class="p-3 text-center">
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeStatusClass(d.status)}">${escapeHtml(d.status)}</span>
-          ${ttdInfo}
-        </td>
-        <td class="p-3 text-center whitespace-nowrap space-x-1">
-          <button type="button" data-action="nilai" data-id="${escapeHtml(d.id)}"
-            class="px-2.5 py-1 text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg">
-            Nilai &amp; TTD
-          </button>
-          <button type="button" data-action="raport" data-nik="${escapeHtml(nikUpper)}"
-            class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">
-            Raport
-          </button>
-          <button type="button" data-action="hapus-hasil" data-id="${escapeHtml(d.id)}"
-            class="px-2 py-1 text-[11px] font-semibold bg-red-50 hover:bg-red-100 text-red-600 rounded-lg">
-            Hapus
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join('');
+  const kata = document.getElementById('filter-search').value.trim().toLowerCase();
+  const area = document.getElementById('filter-area').value;
+  const rows = perTanggal('filter-tanggal').filter((d) => (!kata || String(d.nik || '').toLowerCase().includes(kata)) && (!area || d.nama_area === area));
+  const tombol = 'class="px-2.5 py-1 text-[11px] font-semibold rounded-lg';
+  document.getElementById('tbody-rekap').innerHTML = rows.length ? rows.map((d) => `
+    <tr>
+      <td class="p-3"><div class="font-bold">${escapeHtml(d.nama)}</div><div class="text-[11px]">${escapeHtml(d.nik || '-')}</div></td>
+      <td class="p-3 text-xs">${escapeHtml(d.nama_area || '-')} / ${escapeHtml(d.nama_jobdesk || '-')}<br>${escapeHtml(d.nama_tes || '-')}</td>
+      <td class="p-3 text-[11px]">${escapeHtml(formatTanggal(d.created_at))}</td>
+      <td class="p-3 font-bold">${escapeHtml(formatAngka(hitungTotalRapor(nikDari(d), hariLokal(d.created_at))))}</td>
+      <td class="p-3 whitespace-nowrap">
+        <button type="button" data-action="nilai" data-id="${escapeHtml(d.id)}" ${tombol} bg-indigo-50 text-indigo-600">Nilai</button>
+        <button type="button" data-action="raport" data-id="${escapeHtml(d.id)}" ${tombol} bg-slate-100">Raport</button>
+        <button type="button" data-action="hapus-hasil" data-id="${escapeHtml(d.id)}" ${tombol} bg-red-50 text-red-600">Hapus</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="5" class="p-6 text-center">Tidak ada data.</td></tr>';
 }
 
-// Modal Nilai & TTD Trainer
 function bukaModalNilai(id) {
   const row = semuaHasil.find((d) => String(d.id) === String(id));
   if (!row) return;
@@ -629,37 +629,36 @@ function bindRaportNikSearch() {
   });
 }
 
+const nikDari = (d) => String(d.nik || '').trim().toUpperCase();
+function isiKategori() {
+  document.querySelectorAll('#r-tbody [data-kat]').forEach((sel) => {
+    const total = hitungTotalRapor(...sel.dataset.kat.split('|'));
+    if (total !== null) sel.textContent = total >= 80 ? 'A' : 'B';
+  });
+}
+
 function renderRaport() {
   const nik = document.getElementById('raport-select-nik').value;
   const area = document.getElementById('raport-filter-area').value;
-  const milik = nik ? semuaHasil.filter((d) => String(d.nik || '').trim().toUpperCase() === nik) : [];
-  const rows = milik.filter((d) => !area || d.nama_area === area);
+  const tgl = document.getElementById('raport-tanggal').value;
+  const rows = (nik || tgl ? perTanggal('raport-tanggal') : [])
+    .filter((d) => (!nik || nikDari(d) === nik) && (!area || d.nama_area === area));
   const set = (id, v) => { document.getElementById(id).textContent = v; };
-  const poinDari = (d) => d.judgement_poin ?? hitungJudgementPoin(getSkorAkhir(d));
-  const remedial = rows.filter((d) => d.status !== 'LULUS').length;
-
-  document.getElementById('btn-print-raport').disabled = rows.length === 0;
+  const satu = nik && rows.length;
   set('r-tanggal-cetak', formatTanggal(new Date().toISOString()));
-  set('r-nama', milik.length ? milik[0].nama || '-' : '-');
+  set('r-nama', satu ? rows[0].nama || '-' : rows.length ? 'Semua peserta' : '-');
   set('r-nik', nik || '-');
   set('r-total-tes', rows.length);
-  set('r-rata', rows.length ? formatAngka(Math.round(rows.reduce((s, d) => s + getSkorAkhir(d), 0) / rows.length * 10) / 10) : '-');
-  set('r-total-poin', rows.length ? rows.reduce((s, d) => s + Number(poinDari(d) || 0), 0) : '-');
-  set('r-status-umum', !rows.length ? '-' : remedial ? `${remedial} REMEDIAL` : 'LULUS SEMUA');
-
   document.getElementById('r-tbody').innerHTML = rows.length ? rows.map((d) => `
     <tr>
+      <td>${escapeHtml(nikDari(d))} ${escapeHtml(d.nama || '')}</td>
       <td>${escapeHtml(d.nama_area || '-')} / ${escapeHtml(d.nama_jobdesk || '-')}</td>
       <td>${escapeHtml(d.nama_tes || '-')}</td>
       <td>${escapeHtml(formatTanggal(d.created_at))}</td>
-      <td class="is-num">${escapeHtml(formatAngka(d.skor_teori ?? d.skor))}</td>
-      <td class="is-num">${escapeHtml(formatAngka(d.skor_praktik))}</td>
       <td class="is-num">${escapeHtml(formatAngka(getSkorAkhir(d)))}</td>
-      <td class="is-num">${escapeHtml(poinDari(d) ?? '-')}</td>
-      <td class="is-num">${escapeHtml(d.jumlah_pindah_tab || 0)}</td>
-      <td>${escapeHtml(d.status || '-')}</td>
-    </tr>`).join('')
-    : `<tr><td colspan="9" style="text-align:center;padding:28px;">${nik ? 'Tidak ada data di area ini.' : 'Pilih karyawan di atas untuk menampilkan raport.'}</td></tr>`;
+      <td data-kat="${escapeHtml(nikDari(d) + '|' + hariLokal(d.created_at))}">-</td>
+    </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:28px;">${nik || tgl ? 'Tidak ada data.' : 'Cari NIK atau pilih tanggal.'}</td></tr>`;
+  isiKategori();
 
   const catatan = rows.filter((d) => d.catatan_trainer);
   document.getElementById('r-catatan-box').classList.toggle('hidden', !catatan.length);
@@ -838,9 +837,11 @@ function renderMasterLists() {
     }).join('');
 
   const listTes = document.getElementById('list-tes');
-  listTes.innerHTML = masterTests.length === 0
-    ? '<li class="text-slate-400 italic">Belum ada test.</li>'
-    : masterTests.map((t) => {
+  const jobId = document.getElementById('tes-jobdesk').value;
+  const tesJob = masterTests.filter((t) => String(t.jobdesk_id) === jobId);
+  listTes.innerHTML = tesJob.length === 0
+    ? `<li class="text-slate-400 italic">${jobId ? 'Belum ada test di jobdesk ini.' : 'Pilih jobdesk dulu.'}</li>`
+    : tesJob.map((t) => {
       const job = masterJobdesks.find((j) => j.id === t.jobdesk_id);
       const area = job ? masterAreas.find((a) => a.id === job.area_id) : null;
       return `
@@ -1010,3 +1011,166 @@ async function hapusTes(id) {
   showToast('Test dihapus.', 'success');
   await muatSemuaData();
 }
+// TTD rapor: sekali unggah, berlaku untuk semua peserta di satu tanggal
+(() => {
+const $ = (id) => document.getElementById(id);
+const kunci = ['approved', 'checked'];
+let data = {};
+function tampil(pesan) {
+  const t = $('raport-tanggal').value;
+  kunci.forEach((k) => {
+    $('ttd-nama-' + k).disabled = $('ttd-file-' + k).disabled = !t;
+    $('ttd-nama-' + k).value = data['nama_' + k] ?? (k === 'approved' ? 'WWI' : 'NUR');
+    $('ttd-img-' + k).hidden = !data[k];
+    if (data[k]) $('ttd-img-' + k).src = data[k];
+  });
+  $('ttd-status').textContent = pesan || (t ? '' : 'Pilih tanggal dulu.');
+}
+async function muat() {
+  const t = $('raport-tanggal').value;
+  kunci.forEach((k) => { $('ttd-file-' + k).value = ''; });
+  data = {};
+  if (!t) return tampil();
+  const r = await window.db.from('rapor_penilaian').select('*');
+  if ($('raport-tanggal').value !== t) return;
+  data = (r.data || []).find((x) => x.nik === '_TTD' && x.tanggal === t)?.data || {};
+  tampil(r.error ? 'Gagal memuat: ' + r.error.message : '');
+}
+function kecil(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 500 / img.width);
+      const c = document.createElement('canvas');
+      c.width = img.width * s; c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/png'));
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function simpan(kolom, nilai) {
+  const tanggal = $('raport-tanggal').value;
+  data = { ...data, [kolom]: nilai };
+  const { error } = await window.db.from('rapor_penilaian').upsert({ nik: '_TTD', tanggal, data });
+  tampil(error ? 'Gagal menyimpan: ' + error.message : 'Tersimpan');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  $('raport-tanggal').addEventListener('change', muat);
+  kunci.forEach((k) => {
+    $('ttd-nama-' + k).addEventListener('change', (e) => simpan('nama_' + k, e.target.value));
+    $('ttd-file-' + k).addEventListener('change', async (e) => {
+      if (e.target.files[0]) await simpan(k, await kecil(e.target.files[0]));
+    });
+  });
+});
+})();
+
+// Saran NIK saat diketik, di Hasil Training dan Cetak Raport
+document.addEventListener('DOMContentLoaded', () => {
+['filter-search', 'raport-search-nik'].forEach((id) => {
+  const input = document.getElementById(id);
+  const box = document.createElement('div');
+  box.className = 'rv-saran';
+  box.hidden = true;
+  input.after(box);
+  let peserta = [];
+  const cari = () => {
+    const q = input.value.trim().toUpperCase();
+    const cocok = q ? peserta.filter(([nik]) => nik.includes(q)) : [];
+    box.hidden = !q || (cocok.length === 1 && cocok[0][0] === q);
+    box.textContent = '';
+    const info = document.createElement('p');
+    info.textContent = cocok.length ? `${cocok.length} NIK cocok` : 'NIK tidak ditemukan';
+    box.append(info);
+    cocok.slice(0, 50).forEach(([nik, nama]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${nik} - ${nama}`;
+      b.onclick = () => {
+        input.value = nik;
+        input.dispatchEvent(new Event('input'));
+        box.hidden = true;
+      };
+      box.append(b);
+    });
+  };
+  input.addEventListener('focus', async () => {
+    const { data } = await window.db.from('hasil_training').select('*').order('created_at', { ascending: false });
+    peserta = [...new Map((data || []).map((d) => [String(d.nik || '').trim().toUpperCase(), d.nama || ''])).entries()].filter(([n]) => n).sort();
+    cari();
+  });
+  input.addEventListener('input', cari);
+  document.addEventListener('click', (e) => { if (!input.parentElement.contains(e.target)) box.hidden = true; });
+});
+});
+
+// Area kerja: ketik untuk mencari, pengganti dropdown
+document.addEventListener('DOMContentLoaded', () => {
+['filter-area', 'raport-filter-area'].forEach((id) => {
+  const select = document.getElementById(id);
+  const wadah = document.createElement('div');
+  wadah.className = 'rv-area';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'jai-input';
+  input.placeholder = 'Cari area kerja...';
+  input.autocomplete = 'off';
+  const box = document.createElement('div');
+  box.className = 'rv-saran';
+  box.hidden = true;
+  wadah.append(input, box);
+  select.after(wadah);
+  select.style.display = 'none';
+  const pilih = (nilai) => {
+    select.value = nilai;
+    select.dispatchEvent(new Event('change'));
+  };
+  const cari = () => {
+    const q = input.value.trim().toLowerCase();
+    const cocok = [...select.options].filter((o) => o.value && o.value.toLowerCase().includes(q));
+    box.textContent = '';
+    const info = document.createElement('p');
+    info.textContent = cocok.length ? `${cocok.length} area cocok` : 'Area tidak ditemukan';
+    box.append(info);
+    cocok.forEach((o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.value;
+      b.onclick = () => { input.value = o.value; pilih(o.value); box.hidden = true; };
+      box.append(b);
+    });
+    box.hidden = false;
+  };
+  input.addEventListener('focus', cari);
+  input.addEventListener('input', () => {
+    cari();
+    const pas = [...select.options].find((o) => o.value.toLowerCase() === input.value.trim().toLowerCase());
+    pilih(pas ? pas.value : '');
+  });
+  document.addEventListener('click', (e) => { if (!wadah.contains(e.target)) box.hidden = true; });
+});
+});
+// Data trainer untuk check sheet, berlaku per tanggal
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (id) => document.getElementById(id), f = ['nama', 'nik', 'batch'];
+  const muat = async () => {
+    const t = $('raport-tanggal').value;
+    f.forEach((k) => { $('trn-' + k).value = ''; $('trn-' + k).disabled = true; });
+    $('trn-status').textContent = t ? 'Memuat...' : 'Pilih tanggal dulu.';
+    if (!t) return;
+    const { data, error } = await window.db.from('rapor_penilaian').select('*');
+    if ($('raport-tanggal').value !== t) return;
+    if (error) { $('trn-status').textContent = 'Gagal memuat: ' + error.message; return; }
+    const isi = data.find((r) => r.nik === '_TRAINER' && r.tanggal === t)?.data || {};
+    f.forEach((k) => { $('trn-' + k).value = isi[k] || ''; $('trn-' + k).disabled = false; });
+    $('trn-status').textContent = '';
+  };
+  $('raport-tanggal').addEventListener('change', muat);
+  f.forEach((k) => $('trn-' + k).addEventListener('change', async () => {
+    const data = Object.fromEntries(f.map((x) => [x, $('trn-' + x).value.trim()]));
+    const { error } = await window.db.from('rapor_penilaian').upsert({ nik: '_TRAINER', tanggal: $('raport-tanggal').value, data });
+    $('trn-status').textContent = error ? 'Gagal menyimpan: ' + error.message : 'Tersimpan';
+  }));
+});

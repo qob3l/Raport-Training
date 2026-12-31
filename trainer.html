@@ -10,6 +10,33 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="css/style.css" />
+<style>
+  .rv-bar { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+  .rv-bar > * { flex: 0 0 auto; width: auto; margin: 0; white-space: nowrap; }
+  .rv-bar > .rv-cari { flex: 1 1 200px; min-width: 160px; position: relative; }
+  .rv-cari input { width: 100%; height: 100%; }
+  .rv-saran { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #b9b19d; border-radius: 6px; }
+  .rv-saran button { display: block; width: 100%; text-align: left; padding: 8px 12px; font-size: 13px; background: none; border: 0; cursor: pointer; }
+  .rv-saran button:hover, .rv-saran button:focus { background: #eee9da; }
+  .rv-saran p { margin: 0; padding: 6px 12px; font-size: 12px; color: #645f52; }
+  .jai-kpi-strip { display: grid; grid-template-columns: 1fr 1fr; }
+  .jai-kpi-strip .jai-kpi-value { font-size: 28px; line-height: 1.2; }
+  .rv-area { flex: 0 1 240px !important; position: relative; }
+  .rv-area input { width: 100%; height: 100%; }
+  .rv-ttd { margin-top: 16px; padding: 20px; border: 1px solid #ddd7c8; border-radius: 8px; background: #fbfaf6; }
+  .rv-ttd h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .rv-ttd p { margin: 4px 0 12px; font-size: 12px; color: #645f52; }
+  .rv-kartu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .rv-kartu { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .rv-kotak { height: 96px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px dashed #b9b19d; border-radius: 6px; }
+  .rv-kotak img { max-height: 84px; max-width: 90%; }
+  @media (max-width: 860px) { .rv-bar { flex-wrap: wrap; } }
+  @media (max-width: 768px) {
+    .jai-rekap-table td:nth-child(4)::before { content: "Nilai"; }
+    .jai-rekap-table td:nth-child(5) { flex-wrap: wrap; justify-content: flex-start; }
+    .jai-rekap-table td:nth-child(5)::before { content: "Aksi"; width: 100%; }
+  }
+</style>
 </head>
 <body class="jai-body">
 
@@ -112,33 +139,22 @@
         <section id="tab-rekap" class="no-print flex flex-col gap-5">
           <div class="jai-kpi-strip">
             <div class="jai-kpi-cell">
-              <p class="jai-kpi-label">Peserta Unik</p>
+              <p class="jai-kpi-label">Peserta Ujian</p>
               <p id="stat-peserta" class="jai-kpi-value">0</p>
             </div>
             <div class="jai-kpi-cell">
               <p class="jai-kpi-label">Total Ujian</p>
               <p id="stat-tes" class="jai-kpi-value is-mod">0</p>
             </div>
-            <div class="jai-kpi-cell">
-              <p class="jai-kpi-label">Lulus</p>
-              <p id="stat-lulus" class="jai-kpi-value is-pass">0</p>
-            </div>
-            <div class="jai-kpi-cell">
-              <p class="jai-kpi-label">Remedial</p>
-              <p id="stat-remedial" class="jai-kpi-value is-fail">0</p>
-            </div>
           </div>
 
-          <div class="jai-filter-bar">
-            <input type="text" id="filter-search" placeholder="Cari nama atau NIK..." class="jai-input" />
+          <div class="rv-bar">
+            <div class="rv-cari"><input type="text" id="filter-search" placeholder="Cari NIK..." autocomplete="off" class="jai-input" /></div>
             <select id="filter-area" class="jai-select">
               <option value="">Semua Area Kerja</option>
             </select>
-            <select id="filter-status" class="jai-select">
-              <option value="">Semua Status</option>
-              <option value="LULUS">LULUS</option>
-              <option value="REMEDIAL">REMEDIAL</option>
-            </select>
+            <input type="date" id="filter-tanggal" class="jai-input" aria-label="Tanggal tes" />
+            <button type="button" id="btn-semua-tgl" class="jai-btn jai-btn-outline">Reset tanggal</button>
           </div>
 
           <div class="jai-table-wrap">
@@ -148,15 +164,12 @@
                   <th>Peserta</th>
                   <th>Area / Jobdesk / Test</th>
                   <th>Tanggal</th>
-                  <th class="is-num">Teori</th>
-                  <th class="is-num">Praktik</th>
-                  <th class="is-num">Akhir</th>
-                  <th>Status &amp; TTD</th>
+                  <th>Nilai</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-rekap">
-                <tr><td colspan="8" style="text-align: center; color: var(--ink-secondary); padding: 28px;">Memuat data...</td></tr>
+                <tr><td colspan="5" style="text-align: center; color: var(--ink-secondary); padding: 28px;">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -166,32 +179,17 @@
              TAB 2: CETAK RAPORT
              ===================================== -->
              <section id="tab-raport" class="hidden jai-tab-panel">
-                <div class="no-print jai-raport-toolbar">
-                  <div class="jai-raport-filters">
-                    <div style="position: relative;">
-                      <label for="raport-search-nik" class="jai-label-meta">Cari NIK / Nama Karyawan</label>
-                      <input
-                        type="text"
-                        id="raport-search-nik"
-                        list="raport-nik-list"
-                        autocomplete="off"
-                        placeholder="Ketik NIK (misal: 000369) atau nama..."
-                        class="jai-input mono"
-                      />
-                      <datalist id="raport-nik-list"></datalist>
-                      <input type="hidden" id="raport-select-nik" />
-                    </div>
-                    <div>
-                      <label for="raport-filter-area" class="jai-label-meta">Filter Area Kerja</label>
-                      <select id="raport-filter-area" class="jai-select">
-                        <option value="">Semua Area</option>
-                      </select>
-                    </div>
+                <div class="no-print rv-bar">
+                  <div class="rv-cari">
+                    <input type="text" id="raport-search-nik" autocomplete="off" placeholder="Cari NIK..." aria-label="Cari NIK" class="jai-input mono" />
+                    <datalist id="raport-nik-list"></datalist>
+                    <input type="hidden" id="raport-select-nik" />
                   </div>
-                  <button type="button" id="btn-isi-sa" class="jai-btn jai-btn-outline">Isi Penilaian SA</button>
-                  <button type="button" id="btn-print-raport" class="jai-btn jai-btn-mod" disabled>
-                    <span>Cetak / PDF</span>
-                  </button>
+                  <select id="raport-filter-area" class="jai-select" aria-label="Area kerja"><option value="">Semua Area</option></select>
+                  <input type="date" id="raport-tanggal" class="jai-input" aria-label="Tanggal tes" />
+                  <button type="button" data-unduh="zip" class="jai-btn jai-btn-outline">Unduh ZIP</button>
+                  <button type="button" data-unduh="csv" class="jai-btn jai-btn-outline">Unduh CSV</button>
+                  <button type="button" id="btn-isi-sa" class="jai-btn jai-btn-mod">Isi Penilaian Rapor</button>
                 </div>
 
           <div id="raport-sheet" class="jai-raport-sheet">
@@ -216,18 +214,6 @@
                 <p class="jai-raport-meta-label">NIK</p>
                 <p id="r-nik" class="jai-raport-meta-val mono">-</p>
               </div>
-              <div>
-                <p class="jai-raport-meta-label">Rata-rata Akhir</p>
-                <p id="r-rata" class="jai-raport-meta-val mono" style="color: var(--accent-mod);">-</p>
-              </div>
-              <div>
-                <p class="jai-raport-meta-label">Total Poin</p>
-                <p id="r-total-poin" class="jai-raport-meta-val mono">-</p>
-              </div>
-              <div>
-                <p class="jai-raport-meta-label">Ringkasan</p>
-                <p id="r-status-umum" class="jai-raport-meta-val">-</p>
-              </div>
             </div>
 
             <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--ink-secondary);">
@@ -238,15 +224,12 @@
               <table class="jai-table jai-raport-table">
                 <thead>
                   <tr>
+                    <th>Peserta</th>
                     <th>Area / Jobdesk</th>
                     <th>Nama Test</th>
                     <th>Tanggal</th>
-                    <th class="is-num">Teori</th>
-                    <th class="is-num">Praktik</th>
-                    <th class="is-num">Akhir</th>
-                    <th class="is-num">Poin</th>
-                    <th class="is-num">Tab</th>
-                    <th>Status</th>
+                    <th class="is-num">Nilai</th>
+                    <th>Kategori</th>
                   </tr>
                 </thead>
                 <tbody id="r-tbody">
@@ -260,6 +243,37 @@
               <ul id="r-catatan-list" style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-primary);"></ul>
             </div>
 
+          </div>
+          <div class="no-print rv-ttd">
+            <h3>Data trainer (check sheet)</h3>
+            <p id="trn-status">Pilih tanggal dulu.</p>
+            <div class="rv-kartu-grid">
+              <label class="rv-kartu">Nama trainer<input type="text" id="trn-nama" class="jai-input" disabled /></label>
+              <label class="rv-kartu">NIK trainer<input type="text" id="trn-nik" class="jai-input" disabled /></label>
+              <label class="rv-kartu">Batch trainer<input type="text" id="trn-batch" class="jai-input" disabled /></label>
+            </div>
+          </div>
+          <div class="no-print rv-ttd">
+            <h3>Tanda tangan rapor</h3>
+            <p id="ttd-status">Pilih tanggal dulu.</p>
+            <div class="rv-kartu-grid">
+              <div class="rv-kartu">
+                <strong>Approved</strong>
+                <div class="rv-kotak"><img id="ttd-img-approved" alt="TTD Approved" hidden /></div>
+                <label for="ttd-nama-approved">Nama</label>
+                <input type="text" id="ttd-nama-approved" class="jai-input" disabled />
+                <label for="ttd-file-approved">Gambar tanda tangan</label>
+                <input type="file" id="ttd-file-approved" accept="image/png,image/jpeg,image/webp" disabled />
+              </div>
+              <div class="rv-kartu">
+                <strong>Checked</strong>
+                <div class="rv-kotak"><img id="ttd-img-checked" alt="TTD Checked" hidden /></div>
+                <label for="ttd-nama-checked">Nama</label>
+                <input type="text" id="ttd-nama-checked" class="jai-input" disabled />
+                <label for="ttd-file-checked">Gambar tanda tangan</label>
+                <input type="file" id="ttd-file-checked" accept="image/png,image/jpeg,image/webp" disabled />
+              </div>
+            </div>
           </div>
         </section>
 

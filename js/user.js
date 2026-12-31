@@ -465,6 +465,7 @@ function tampilkanHalamanUjian() {
   }
   updateProgress();
   renderLiveScoreSummary();
+  mulaiTimer(Number(tesAktif.durasi_menit) * 60);
 }
 
 // ============================================================

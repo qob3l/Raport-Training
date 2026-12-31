@@ -591,6 +591,10 @@
 
   <div id="toast" class="toast no-print"></div>
   <script src="js/config.js" onerror="window.__NO_LOCAL_CONFIG__ = true;"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="js/rapor-revisi.js"></script>
   <script>
     const DEFECT_LIST = [
       'TPO', 'CROSS CCT', 'WRONG CAVITY', 'MISSING CCT', 'MISSING SPACER',
@@ -907,7 +911,7 @@
         sel.innerHTML = '<option value="">-- Pilih Karyawan --</option>' + entries.map(([n, nm]) => `<option value="${escapeHtml(n)}">${escapeHtml(n)} — ${escapeHtml(nm)}</option>`).join('');
         dl.innerHTML = entries.map(([n, nm]) => `<option value="${escapeHtml(n)} — ${escapeHtml(nm)}"></option>`).join('');
         const paramNik = (new URLSearchParams(location.search).get('nik') || '').trim().toUpperCase();
-        if (paramNik && map.has(paramNik)) { sel.value = paramNik; document.getElementById('input-cari-nik').value = paramNik; pilihKaryawan(paramNik); if (new URLSearchParams(location.search).get('print') === '1') setTimeout(() => window.print(), 400); }
+        if (paramNik && map.has(paramNik)) { sel.value = paramNik; document.getElementById('input-cari-nik').value = paramNik; pilihKaryawan(paramNik); if (new URLSearchParams(location.search).get('print') === '1') 0; }
       } catch (_) { badge.textContent = 'DB Gagal'; badge.className = 'tb-badge offline'; }
     }
 
@@ -956,5 +960,6 @@
       initSupabase();
     });
   </script>
+  <script src="js/checksheet.js"></script>
 </body>
 </html>
