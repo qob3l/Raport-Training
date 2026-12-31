@@ -717,14 +717,10 @@
         ? `Tercepat (Test 1–3): <strong>${fmt(Math.min(...tVals))}</strong> / Target C.T: <strong>${fmt(targetCt)}</strong>`
         : `Tercepat (Test 1–3): <strong>-</strong> / Target C.T: <strong>${fmt(targetCt)}</strong>`;
 
-      // poin B otomatis dari waktu tercepat Test 1-3. Rumus check sheet: x% = LS + (100 - x)% x LS
+      // poin B otomatis dari waktu tercepat Test 1-3 (detik)
       let deductB = 0;
       const cepat = Math.min(...tVals.filter((v) => v > 0));
-      if (Number.isFinite(cepat)) {
-        const persen = Math.round((2 - cepat / targetCt) * 1000) / 10;
-        deductB = persen >= 100 ? 0 : persen > 90 ? -1 : persen > 80 ? -2 : persen > 70 ? -5 : -10;
-        document.getElementById('tb-ct-helper').innerHTML += ` = <strong>${fmt(Math.min(persen, 100))}%</strong>`;
-      }
+      if (Number.isFinite(cepat)) deductB = cepat <= 144 ? 0 : cepat <= 158 ? -1 : cepat <= 172 ? -2 : cepat <= 187 ? -5 : -10;
       document.getElementById('total-deduct-b').textContent = String(deductB);
 
       let deductC = 0;

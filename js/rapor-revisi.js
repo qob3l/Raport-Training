@@ -1,24 +1,30 @@
 // Revisi rapor: panel C & D, TTD per tanggal, simpan ke Supabase, ZIP, CSV
 (() => {
   const qs = new URLSearchParams(location.search);
-  const tgl = qs.get('tanggal') || '';
+  const batch = qs.get('batch') || '';
+  const nikUrl = String(qs.get('nik') || '').trim().toUpperCase();
+  const TGL_TETAP = '1970-01-01';
   const hari = (v) => new Date(v).toLocaleDateString('en-CA');
   let hasil = [];
   const asli = window.db;
   if (asli) {
     window.db = { from: (t) => t !== 'hasil_training' ? asli.from(t) : { select: (s) => ({ order: async (c, o) => {
       const r = await asli.from(t).select(s).order(c, o);
-      // tanggal hanya menentukan PESERTA yang tampil; nilainya diambil dari semua tanggal
+      // batch (atau NIK) menentukan peserta yang tampil
       const semua = r.data || [];
-      const ikut = new Set(semua.filter((d) => !tgl || hari(d.created_at) === tgl).map((d) => norm(d.nik)));
-      hasil = semua.filter((d) => ikut.has(norm(d.nik)));
+      await ambil();
+      // data terbaru ada di urutan pertama
+      semua.forEach((d) => { if (d.batch) batchUjian[norm(d.nik)] ||= d.batch; });
+      hasil = semua.filter((d) => (batch ? batchDari(norm(d.nik)) === batch : !nikUrl || norm(d.nik) === nikUrl));
       return { ...r, data: hasil };
     } }) } };
   }
   const $ = (id) => document.getElementById(id);
   const all = (s) => [...document.querySelectorAll(s)];
   const norm = (n) => String(n || '').trim().toUpperCase();
-  const tglDari = (nik) => tgl || (hasil.find((d) => norm(d.nik) === nik) ? hari(hasil.find((d) => norm(d.nik) === nik).created_at) : '');
+  const batchUjian = {};
+  const batchDari = (nik) => String(simpanan['NEOP|' + nik + '|' + TGL_TETAP]?.tbatch || batchUjian[nik] || '').trim();
+  const tglDari = (nik) => (hasil.find((d) => norm(d.nik) === nik) ? hari(hasil.find((d) => norm(d.nik) === nik).created_at) : '');
   const simpanan = {};
   // isian B, C, D: satu catatan per NIK, pakai tanggal tersimpan yang paling baru
   const tglNilai = (nik) => Object.keys(simpanan).filter((k) => k.startsWith(nik + '|')).map((k) => k.split('|')[1]).sort().pop() || tglDari(nik);
@@ -54,8 +60,8 @@
     const cell = document.querySelector(`.${cls}[data-idx="${i}"]`);
     if (!!cell.textContent.trim() !== on) cell.click();
   }
-  function ttd(t) {
-    const d = simpanan['_TTD|' + t] || {};
+  function ttd(b) {
+    const d = (b && simpanan['_TTD|' + b + '|' + TGL_TETAP]) || {};
     ['approved', 'checked'].forEach((k) => {
       const img = $('sig-img-' + k);
       if (d[k]) img.src = d[k]; else img.removeAttribute('src');
@@ -69,7 +75,7 @@
     nikAktif = nik;
     const sel = $('select-karyawan');
     sel.value = nik; sel.dispatchEvent(new Event('change'));
-    const t = tglDari(nik), d = simpanan[nik + '|' + tglNilai(nik)] || {};
+    const d = simpanan[nik + '|' + tglNilai(nik)] || {};
     all('#rv-c input').forEach((inp, i) => {
       // data lama sempat menyimpan nilai fatal (negatif)
       const v = Number(d.c?.[i]) || 0, n = v < 0 ? jumlah(v) : v;
@@ -78,7 +84,8 @@
     [['p', 'proc-toggle', d.d], ['k', 'key-toggle', d.k]].forEach(([tipe, cls, arr]) => all(`#rv-d [data-${tipe}]`).forEach((x) => {
       x.checked = !!arr?.includes(+x.dataset[tipe]); toggle(cls, x.dataset[tipe], x.checked);
     }));
-    ttd(t);
+    ttd(batchDari(nik));
+    $('meta-batch').value = batchDari(nik);
   }
   const peserta = () => [...new Set(hasil.map((d) => norm(d.nik)).filter(Boolean))].sort();
   function geser(i) {
@@ -97,29 +104,75 @@
     a.href = URL.createObjectURL(blob); a.download = nama; document.body.appendChild(a); a.click(); a.remove();
   }
   async function csv() {
-    if (!tgl) return alert('Pilih tanggal dulu.');
+    if (!batch) return alert('Pilih batch dulu.');
     const rapi = (v) => String(v ?? '').replace(/\s+/g, ' ').replace(/[\u2013\u2014]/g, '-').trim();
     const teks = (id) => rapi($(id).value || $(id).textContent);
-    const angka = (id) => teks(id).replace('.', ',');
     const nilai = [['General', 'tes-1'], ['Wire', 'tes-2'], ['Material', 'tes-3'], ['Sub Assy', 'tes-4'], ['Defect Sub Assy', 'tes-7'], ['Defect Taping', 'tes-8'],
       ['Rata-rata', 'avg-tes-display'], ['Potongan A', 'sum-a'], ['Potongan B', 'sum-b'], ['Potongan C', 'sum-c'], ['Potongan D', 'sum-d'], ['Total Nilai', 'final-total-nilai']];
     const namaLabel = (el) => rapi(el.closest('label').textContent);
-    const baris = [['No', 'Tanggal', 'NIK', 'Nama', ...nilai.map((k) => k[0]), 'Kategori', 'Kesalahan Fatal', 'Tidak Dipahami']];
-    peserta().forEach((nik, n) => {
+    if (!window.ExcelJS) {
+      await new Promise((ok) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+        s.onload = s.onerror = ok;
+        document.head.appendChild(s);
+      });
+      if (!window.ExcelJS) return alert('Library Excel belum termuat. Cek internet.');
+    }
+    const isiAngka = (v) => (v === '' || v === '-' || Number.isNaN(Number(v)) ? v : Number(v));
+    const baris = peserta().map((nik, n) => {
       tampil(nik);
-      const fatal = all('#rv-c input').filter((i) => i.value).map((i) => `${namaLabel(i)} (${i.value})`).join(', ');
-      const paham = all('#rv-d input').filter((i) => i.checked).map(namaLabel).join(', ');
-      baris.push([n + 1, tgl.split('-').reverse().join('/'), nik, teks('meta-nama'), ...nilai.map((k) => angka(k[1])),
-        $('grade-a').classList.contains('circled') ? 'A' : $('grade-b').classList.contains('circled') ? 'B' : '', fatal || '-', paham || '-']);
+      const fatal = all('#rv-c input').filter((i) => i.value).map((i) => `${namaLabel(i)} (${i.value})`).join('\n');
+      const paham = all('#rv-d input').filter((i) => i.checked).map(namaLabel).join('\n');
+      return [n + 1, nik, teks('meta-nama'), ...nilai.map((k) => isiAngka(teks(k[1]))),
+        $('grade-a').classList.contains('circled') ? 'A' : $('grade-b').classList.contains('circled') ? 'B' : '-', fatal || '-', paham || '-'];
     });
-    const sel = (v, i) => {
-      let s = String(v);
-      if (i === 2 && /^\d+$/.test(s)) return `="${s}"`;
-      if (/^[=+@]/.test(s)) s = "'" + s;
-      return /[;"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    // baris "sep=;" membuat Excel memisah kolom dengan benar di pengaturan bahasa apa pun
-    unduh(new Blob(['sep=;\r\n' + baris.map((b) => b.map(sel).join(';')).join('\r\n')], { type: 'text/csv' }), `rapor-${tgl}.csv`);
+    // judul kolom: kelompok di baris 4, nama kolom di baris 5
+    const kolom = ['No', 'NIK', 'Nama', ...nilai.map((k) => k[0].replace('Potongan ', '')), 'Kategori', 'Kesalahan Fatal', 'Tidak Dipahami'];
+    const lebar = [6, 11, 24, 10, 10, 11, 10, 12, 12, 11, 7, 7, 7, 7, 11, 10, 28, 44];
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet(`Batch ${batch}`.replace(/[\\/*?:[\]]/g, ' ').slice(0, 31), {
+      views: [{ state: 'frozen', xSplit: 3, ySplit: 5 }],
+      pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:5' }
+    });
+    lebar.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    ws.getCell('A1').value = 'PT JATIM AUTOCOMP INDONESIA';
+    ws.getCell('A2').value = `Rekap Penilaian Sub Assy, Batch ${batch}`;
+    ws.getCell('A1').font = { bold: true, size: 14 };
+    ws.getCell('A2').font = { size: 12 };
+    const kelompok = [[1, 3, 'PESERTA'], [4, 10, 'NILAI TES TULIS'], [11, 14, 'POTONGAN'], [15, 16, 'HASIL'], [17, 18, 'CATATAN']];
+    kelompok.forEach(([dari, sampai, judul]) => {
+      ws.mergeCells(4, dari, 4, sampai);
+      ws.getCell(4, dari).value = judul;
+    });
+    ws.getRow(5).values = kolom;
+    ws.getRow(5).height = 32;
+    baris.forEach((b) => ws.addRow(b));
+    const garis = { style: 'thin', color: { argb: 'FF8C8775' } };
+    for (let y = 4; y <= 5 + baris.length; y++) {
+      for (let x = 1; x <= kolom.length; x++) {
+        const sel = ws.getCell(y, x);
+        sel.border = { top: garis, bottom: garis, left: garis, right: garis };
+        const kiri = y > 5 && (x === 3 || x >= 17);
+        sel.alignment = { vertical: 'middle', horizontal: kiri ? 'left' : 'center', wrapText: true };
+        if (y <= 5) {
+          sel.font = { bold: true, color: { argb: y === 4 ? 'FFFFFFFF' : 'FF000000' } };
+          sel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: y === 4 ? 'FF16233B' : 'FFDDD9C3' } };
+        } else if (y % 2) {
+          sel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F3EC' } };
+        }
+        if (y > 5 && x === 15) sel.font = { bold: true };
+        if (y > 5 && x === 16) {
+          const lulus = sel.value === 'A';
+          if (sel.value !== '-') {
+            sel.font = { bold: true, color: { argb: lulus ? 'FF14532D' : 'FF7F1D1D' } };
+            sel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: lulus ? 'FFD1FAE5' : 'FFFEE2E2' } };
+          }
+        }
+      }
+    }
+    ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + baris.length, column: kolom.length } };
+    unduh(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `rapor-batch-${batch}.xlsx`);
   }
   async function pdf(el, format, ukuran) {
     const png = await htmlToImage.toPng(el, { pixelRatio: 3, backgroundColor: '#fff', style: { transform: 'none', zoom: 1, margin: 0, boxShadow: 'none' },
@@ -147,7 +200,7 @@
     $('rv-status').textContent = '2 PDF diunduh';
   }
   async function zip() {
-    if (!tgl) return alert('Pilih tanggal dulu.');
+    if (!batch) return alert('Pilih batch dulu.');
     for (let i = 0; i < 50 && !window.csSiap; i++) await new Promise((r) => setTimeout(r, 100));
     if (!siap()) return;
     const z = new JSZip(), list = peserta();
@@ -155,10 +208,10 @@
       $('rv-status').textContent = `Membuat PDF peserta ${n + 1} dari ${list.length}`;
       for (const [nama, blob] of await duaPdf(nik)) z.file(nama, blob);
     }
-    unduh(await z.generateAsync({ type: 'blob' }), `rapor-${tgl}.zip`);
+    unduh(await z.generateAsync({ type: 'blob' }), `rapor-batch-${batch}.zip`);
     $('rv-status').textContent = `${list.length * 2} PDF diunduh`;
   }
-  window.rv = { tglDari };
+  window.rv = { tglDari, batchDari };
   window.addEventListener('load', async () => {
     // ganti tombol cetak bawaan supaya langsung mengunduh PDF
     $('btn-print').replaceWith($('btn-print').cloneNode(true));
@@ -179,22 +232,26 @@
     $('btn-print').before(box);
     $('btn-print').textContent = 'Cetak PDF';
     $('btn-print').insertAdjacentHTML('afterend', `<p class="p-note">Rapor + check sheet peserta yang dibuka</p>
-      <button type="button" id="rv-zip" class="tb-btn primary">Unduh ZIP</button><button type="button" id="rv-csv" class="tb-btn primary">Unduh CSV</button>
-      <p class="p-note">Semua peserta di tanggal ini</p>`);
+      <button type="button" id="rv-zip" class="tb-btn primary">Unduh ZIP</button><button type="button" id="rv-csv" class="tb-btn primary">Unduh Excel</button>
+      <p class="p-note">Semua peserta di batch ini</p>`);
     const back = document.querySelector('.p-back');
     back.textContent = 'Kembali ke dashboard';
     back.className = 'rv-back';
     back.href = 'trainer.html#raport';
     back.addEventListener('click', () => {
-      const p = new URLSearchParams({ tanggal: tglDari(nikAktif) });
-      if (qs.get('nik')) p.set('nik', nikAktif);
+      const p = new URLSearchParams({ batch: batch || batchDari(nikAktif) });
+      if (nikUrl) p.set('nik', nikAktif);
       back.href = `trainer.html?${p}#raport`;
     });
     $('rv-c').onchange = (e) => { const n = jumlah(e.target.value); e.target.value = n ? -5 * n : ''; };
     $('rv-c').oninput = (e) => { isiDefect(all('#rv-c input').indexOf(e.target), jumlah(e.target.value) || ''); ubah(); };
     $('rv-d').onchange = (e) => { const p = e.target.dataset.p; toggle(p !== undefined ? 'proc-toggle' : 'key-toggle', p ?? e.target.dataset.k, e.target.checked); ubah(); };
-    // ZIP dan CSV memakai tanggal tes peserta yang sedang dibuka
-    const massal = (aksi, fn) => () => (tgl ? fn() : (location.search = `?tanggal=${tglDari(nikAktif)}&aksi=${aksi}`));
+    // ZIP dan CSV memakai batch peserta yang sedang dibuka
+    const massal = (aksi, fn) => () => {
+      if (batch) return fn();
+      if (!batchDari(nikAktif)) return alert('Isi batch peserta ini dulu.');
+      location.search = new URLSearchParams({ batch: batchDari(nikAktif), aksi });
+    };
     $('rv-zip').onclick = massal('zip', () => zip().then(() => geser(posisi))); $('rv-csv').onclick = massal('csv', () => csv().then(() => geser(posisi)));
     $('tb-live-date').parentElement.style.display = 'none';
     // buang keterangan bawaan yang tidak perlu
@@ -204,7 +261,6 @@
     const setTgl = () => { const t = tglDari(nikAktif); const v = t ? t.split('-').reverse().join('/') : ''; if (el.textContent !== v) el.textContent = v; };
     new MutationObserver(setTgl).observe(el, { childList: true, characterData: true, subtree: true });
     if (!asli) return;
-    await ambil();
     for (let i = 0; i < 50 && $('select-karyawan').options.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
     const cari = $('input-cari-nik'); cari.removeAttribute('list');
     cari.addEventListener('input', () => { if (peserta().includes(norm(cari.value))) tampil(norm(cari.value)); });
@@ -230,6 +286,7 @@
     setTgl();
     if (qs.get('aksi') === 'zip') { await zip(); geser(posisi); }
     if (qs.get('aksi') === 'csv') { await csv(); geser(posisi); }
+    if (qs.get('aksi') && window.parent !== window) window.parent.postMessage('rv-selesai', '*');
     if (qs.get('print') === '1') window.print();
   });
 })();

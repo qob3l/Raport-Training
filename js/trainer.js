@@ -44,14 +44,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function pulihkanPilihanRapor() {
   const p = new URLSearchParams(location.search);
-  const tanggal = document.getElementById('raport-tanggal');
-  if (!p.get('tanggal')) return;
-  tanggal.value = p.get('tanggal');
-  tanggal.dispatchEvent(new Event('change'));
+  const batch = document.getElementById('raport-batch');
+  batch.value = p.get('batch') || '';
+  batch.dispatchEvent(new Event('input'));
+  batch.dispatchEvent(new Event('change'));
   const row = semuaHasil.find((d) => nikDari(d) === p.get('nik'));
-  if (!row) return;
-  document.getElementById('raport-select-nik').value = nikDari(row);
-  document.getElementById('raport-search-nik').value = nikDari(row);
+  if (row) {
+    document.getElementById('raport-select-nik').value = nikDari(row);
+    document.getElementById('raport-search-nik').value = nikDari(row);
+  }
   renderRaport();
 }
 
@@ -103,15 +104,36 @@ function bindEvents() {
   // Filter Rekap
   document.getElementById('filter-search').addEventListener('input', renderTabelRekap);
   document.getElementById('filter-area').addEventListener('change', renderTabelRekap);
-  const tglF = document.getElementById('filter-tanggal');
-  tglF.addEventListener('change', renderStatistikDanRekap);
-  document.getElementById('btn-semua-tgl').addEventListener('click', () => { tglF.value = ''; renderStatistikDanRekap(); });
-  document.getElementById('raport-tanggal').addEventListener('change', renderRaport);
+  const batchF = document.getElementById('filter-batch');
+  batchF.addEventListener('input', renderStatistikDanRekap);
+  document.getElementById('btn-semua-tgl').addEventListener('click', () => { batchF.value = ''; renderStatistikDanRekap(); });
+  document.getElementById('raport-batch').addEventListener('input', renderRaport);
   document.querySelectorAll('[data-unduh]').forEach((b) => b.addEventListener('click', () => {
-    const t = document.getElementById('raport-tanggal').value;
-    if (!t) return showToast('Pilih tanggal dulu.', 'warning');
-    window.open(`rapor-fa-sa.html?tanggal=${t}&aksi=${b.dataset.unduh}`, '_blank');
+    const batch = document.getElementById('raport-batch').value.trim();
+    if (!semuaHasil.some((d) => batchDari(nikDari(d)) === batch) || !batch) return showToast('Pilih batch yang ada dulu.', 'warning');
+    // Dikerjakan di bingkai tersembunyi supaya tetap di dashboard
+    document.getElementById('frame-unduh')?.remove();
+    const frame = document.createElement('iframe');
+    frame.id = 'frame-unduh';
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1200px;height:900px;border:0;';
+    frame.src = `rapor-fa-sa.html?batch=${encodeURIComponent(batch)}&aksi=${b.dataset.unduh}`;
+    document.body.appendChild(frame);
+    showToast('Menyiapkan unduhan, tunggu sebentar...', 'success');
   }));
+  // Isi batch langsung dari tabel
+  document.getElementById('tbody-rekap').addEventListener('change', async (e) => {
+    const nik = e.target.dataset.batch;
+    if (!nik) return;
+    const kunciNeop = 'NEOP|' + nik;
+    const lama = await window.db.from('rapor_penilaian').select('*');
+    if (lama.error) return showToast('Gagal menyimpan batch: ' + lama.error.message, 'error');
+    const data = { ...lama.data.find((r) => r.nik === kunciNeop)?.data, tbatch: e.target.value.trim() };
+    const { error } = await window.db.from('rapor_penilaian').upsert({ nik: kunciNeop, tanggal: TGL_TETAP, data });
+    if (error) return showToast('Gagal menyimpan batch: ' + error.message, 'error');
+    semuaRapor = semuaRapor.filter((r) => r.nik !== kunciNeop).concat({ nik: kunciNeop, tanggal: TGL_TETAP, data });
+    renderStatistikDanRekap();
+    renderRaport();
+  });
   ['tes-area', 'tes-jobdesk'].forEach((id) => document.getElementById(id).addEventListener('change', renderMasterLists));
 
   // Event delegasi tombol tabel rekap
@@ -122,7 +144,7 @@ function bindEvents() {
     if (btnNilai) bukaModalNilai(btnNilai.dataset.id);
     if (btnRaport) {
       const row = semuaHasil.find((d) => String(d.id) === btnRaport.dataset.id);
-      if (row) location.href = `rapor-fa-sa.html?tanggal=${hariLokal(row.created_at)}&nik=${encodeURIComponent(nikDari(row))}`;
+      if (row) location.href = `rapor-fa-sa.html?${new URLSearchParams({ batch: batchDari(nikDari(row)), nik: nikDari(row) })}`;
     }
     if (btnHapus) hapusHasilTraining(btnHapus.dataset.id);
   });
@@ -131,31 +153,27 @@ function bindEvents() {
   document.getElementById('raport-select-nik').addEventListener('change', renderRaport);
   document.getElementById('raport-filter-area').addEventListener('change', renderRaport);
   bindRaportNikSearch();
-  // Tanggal menyesuaikan NIK yang dipilih, dan sebaliknya
+  // Batch menyesuaikan NIK yang dipilih, dan sebaliknya
   const cariNik = document.getElementById('raport-search-nik');
   const pilihan = document.getElementById('raport-select-nik');
-  const tanggal = document.getElementById('raport-tanggal');
+  const batchR = document.getElementById('raport-batch');
   cariNik.addEventListener('input', () => {
-    const punya = semuaHasil.filter((d) => nikDari(d) === pilihan.value);
-    if (!pilihan.value || !punya.length || punya.some((d) => hariLokal(d.created_at) === tanggal.value)) return;
-    tanggal.value = hariLokal(punya[0].created_at);
-    tanggal.dispatchEvent(new Event('change'));
+    if (!pilihan.value || batchR.value.trim() === batchDari(pilihan.value)) return;
+    batchR.value = batchDari(pilihan.value);
+    batchR.dispatchEvent(new Event('input'));
   });
-  tanggal.addEventListener('change', () => {
-    const ada = semuaHasil.some((d) => nikDari(d) === pilihan.value && hariLokal(d.created_at) === tanggal.value);
-    if (!pilihan.value || !tanggal.value || ada) return;
+  batchR.addEventListener('change', () => {
+    if (!pilihan.value || !batchR.value.trim() || batchDari(pilihan.value) === batchR.value.trim()) return;
     cariNik.value = '';
     pilihan.value = '';
     renderRaport();
   });
   document.getElementById('btn-isi-sa').addEventListener('click', () => {
-    const nik = document.getElementById('raport-select-nik').value;
-    let tgl = document.getElementById('raport-tanggal').value;
-    const punya = semuaHasil.find((d) => nikDari(d) === nik);
-    if (!tgl && punya) tgl = hariLokal(punya.created_at);
-    if (!tgl) return showToast('Pilih tanggal atau NIK dulu.', 'warning');
-    if (!semuaHasil.some((d) => hariLokal(d.created_at) === tgl)) return showToast('Tidak ada peserta di tanggal ini.', 'warning');
-    location.href = `rapor-fa-sa.html?tanggal=${tgl}${nik ? `&nik=${encodeURIComponent(nik)}` : ''}`;
+    const nik = pilihan.value;
+    const batch = batchR.value.trim() || (nik ? batchDari(nik) : '');
+    if (!batch && !nik) return showToast('Pilih batch atau NIK dulu.', 'warning');
+    if (batch && !semuaHasil.some((d) => batchDari(nikDari(d)) === batch)) return showToast('Tidak ada peserta di batch ini.', 'warning');
+    location.href = `rapor-fa-sa.html?${new URLSearchParams({ batch, nik })}`;
   });
 
   // Modal Nilai & TTD
@@ -385,10 +403,17 @@ function getSkorAkhir(row) {
 }
 
 const hariLokal = (v) => new Date(v).toLocaleDateString('en-CA');
-function perTanggal(id) {
-  const t = document.getElementById(id).value;
-  return t ? semuaHasil.filter((d) => hariLokal(d.created_at) === t) : semuaHasil;
+// Batch peserta = "Batch trainee" di check sheet (baris NEOP|nik)
+const TGL_TETAP = '1970-01-01';
+// Isian trainer didahulukan, selain itu batch yang tercatat saat ujian
+const batchDari = (nik) => String(semuaRapor.find((r) => r.nik === 'NEOP|' + nik)?.data?.tbatch
+  || semuaHasil.find((d) => nikDari(d) === nik && d.batch)?.batch || '').trim();
+function perBatch(id) {
+  const b = document.getElementById(id).value.trim();
+  return b ? semuaHasil.filter((d) => batchDari(nikDari(d)) === b) : semuaHasil;
 }
+
+const poinB = (t) => (t <= 144 ? 0 : t <= 158 ? -1 : t <= 172 ? -2 : t <= 187 ? -5 : -10);
 
 // Sama dengan hitungan lembar rapor: 100 + A + B + C + D, per peserta (semua tanggal)
 const POLA_TES = [/def.*(sub|suba|setting)/, /def.*taping/, /general/, /wire/, /material/, /sub assy|suba/];
@@ -410,14 +435,13 @@ function hitungTotalRapor(nik) {
   // B: waktu tercepat Test 1-3 (= tercepat dari semua input hari 1-3 di check sheet), target 144 detik
   const neop = semuaRapor.find((r) => r.nik === 'NEOP|' + nik)?.data || {};
   const waktu = Object.keys(neop).filter((k) => /^c[123]-/.test(k)).map((k) => Number(neop[k])).filter((v) => v > 0);
-  const persen = waktu.length ? Math.round((2 - Math.min(...waktu) / 144) * 1000) / 10 : 100;
-  const b = persen >= 100 ? 0 : persen > 90 ? -1 : persen > 80 ? -2 : persen > 70 ? -5 : -10;
+  const b = waktu.length ? poinB(Math.min(...waktu)) : 0;
   const c = (isi.c || []).reduce((s, v) => s - 5 * (Number(v) || 0), 0);
   return Math.round((100 + a + b + c - (isi.d || []).length - 3 * (isi.k || []).length) * 10) / 10;
 }
 
 function renderStatistikDanRekap() {
-  const data = perTanggal('filter-tanggal');
+  const data = perBatch('filter-batch');
   const set = (id, v) => { document.getElementById(id).textContent = v; };
   set('stat-peserta', new Set(data.map((d) => String(d.nik || '').trim().toUpperCase()).filter(Boolean)).size);
   set('stat-tes', data.length);
@@ -427,13 +451,13 @@ function renderStatistikDanRekap() {
 function renderTabelRekap() {
   const kata = document.getElementById('filter-search').value.trim().toLowerCase();
   const area = document.getElementById('filter-area').value;
-  const rows = perTanggal('filter-tanggal').filter((d) => (!kata || String(d.nik || '').toLowerCase().includes(kata)) && (!area || d.nama_area === area));
+  const rows = perBatch('filter-batch').filter((d) => (!kata || String(d.nik || '').toLowerCase().includes(kata)) && (!area || d.nama_area === area));
   const tombol = 'class="px-2.5 py-1 text-[11px] font-semibold rounded-lg';
   document.getElementById('tbody-rekap').innerHTML = rows.length ? rows.map((d) => `
     <tr>
       <td class="p-3"><div class="font-bold">${escapeHtml(d.nama)}</div><div class="text-[11px]">${escapeHtml(d.nik || '-')}</div></td>
       <td class="p-3 text-xs">${escapeHtml(d.nama_area || '-')} / ${escapeHtml(d.nama_jobdesk || '-')}<br>${escapeHtml(d.nama_tes || '-')}</td>
-      <td class="p-3 text-[11px]">${escapeHtml(formatTanggal(d.created_at))}</td>
+      <td class="p-3"><input type="text" class="jai-input rv-batch" data-batch="${escapeHtml(nikDari(d))}" value="${escapeHtml(batchDari(nikDari(d)))}" placeholder="-" inputmode="numeric" aria-label="Batch" /></td>
       <td class="p-3 font-bold">${escapeHtml(formatAngka(hitungTotalRapor(nikDari(d), hariLokal(d.created_at))))}</td>
       <td class="p-3 whitespace-nowrap">
         <button type="button" data-action="nilai" data-id="${escapeHtml(d.id)}" ${tombol} bg-indigo-50 text-indigo-600">Nilai</button>
@@ -644,8 +668,8 @@ function isiKategori() {
 function renderRaport() {
   const nik = document.getElementById('raport-select-nik').value;
   const area = document.getElementById('raport-filter-area').value;
-  const tgl = document.getElementById('raport-tanggal').value;
-  const rows = (nik || tgl ? perTanggal('raport-tanggal') : [])
+  const batch = document.getElementById('raport-batch').value.trim();
+  const rows = (nik || batch ? perBatch('raport-batch') : [])
     .filter((d) => (!nik || nikDari(d) === nik) && (!area || d.nama_area === area));
   const set = (id, v) => { document.getElementById(id).textContent = v; };
   const satu = nik && rows.length;
@@ -658,10 +682,10 @@ function renderRaport() {
       <td>${escapeHtml(nikDari(d))} ${escapeHtml(d.nama || '')}</td>
       <td>${escapeHtml(d.nama_area || '-')} / ${escapeHtml(d.nama_jobdesk || '-')}</td>
       <td>${escapeHtml(d.nama_tes || '-')}</td>
-      <td>${escapeHtml(formatTanggal(d.created_at))}</td>
+      <td>${escapeHtml(batchDari(nikDari(d)) || '-')}</td>
       <td class="is-num">${escapeHtml(formatAngka(getSkorAkhir(d)))}</td>
       <td data-kat="${escapeHtml(nikDari(d) + '|' + hariLokal(d.created_at))}">-</td>
-    </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:28px;">${nik || tgl ? 'Tidak ada data.' : 'Cari NIK atau pilih tanggal.'}</td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:28px;">${nik || batch ? 'Tidak ada data.' : 'Cari NIK atau batch.'}</td></tr>`;
   isiKategori();
 
   const catatan = rows.filter((d) => d.catatan_trainer);
@@ -1021,23 +1045,23 @@ const $ = (id) => document.getElementById(id);
 const kunci = ['approved', 'checked'];
 let data = {};
 function tampil(pesan) {
-  const t = $('raport-tanggal').value;
+  const t = $('raport-batch').value.trim();
   kunci.forEach((k) => {
     $('ttd-nama-' + k).disabled = $('ttd-file-' + k).disabled = !t;
     $('ttd-nama-' + k).value = data['nama_' + k] ?? (k === 'approved' ? 'WWI' : 'NUR');
     $('ttd-img-' + k).hidden = !data[k];
     if (data[k]) $('ttd-img-' + k).src = data[k];
   });
-  $('ttd-status').textContent = pesan || (t ? '' : 'Pilih tanggal dulu.');
+  $('ttd-status').textContent = pesan || (t ? '' : 'Pilih batch dulu.');
 }
 async function muat() {
-  const t = $('raport-tanggal').value;
+  const t = $('raport-batch').value.trim();
   kunci.forEach((k) => { $('ttd-file-' + k).value = ''; });
   data = {};
   if (!t) return tampil();
   const r = await window.db.from('rapor_penilaian').select('*');
-  if ($('raport-tanggal').value !== t) return;
-  data = (r.data || []).find((x) => x.nik === '_TTD' && x.tanggal === t)?.data || {};
+  if ($('raport-batch').value.trim() !== t) return;
+  data = (r.data || []).find((x) => x.nik === '_TTD|' + t)?.data || {};
   tampil(r.error ? 'Gagal memuat: ' + r.error.message : '');
 }
 function kecil(file) {
@@ -1055,13 +1079,13 @@ function kecil(file) {
   });
 }
 async function simpan(kolom, nilai) {
-  const tanggal = $('raport-tanggal').value;
+  const batch = $('raport-batch').value.trim();
   data = { ...data, [kolom]: nilai };
-  const { error } = await window.db.from('rapor_penilaian').upsert({ nik: '_TTD', tanggal, data });
+  const { error } = await window.db.from('rapor_penilaian').upsert({ nik: '_TTD|' + batch, tanggal: TGL_TETAP, data });
   tampil(error ? 'Gagal menyimpan: ' + error.message : 'Tersimpan');
 }
 document.addEventListener('DOMContentLoaded', () => {
-  $('raport-tanggal').addEventListener('change', muat);
+  $('raport-batch').addEventListener('input', muat);
   kunci.forEach((k) => {
     $('ttd-nama-' + k).addEventListener('change', (e) => simpan('nama_' + k, e.target.value));
     $('ttd-file-' + k).addEventListener('change', async (e) => {
@@ -1160,21 +1184,66 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id), f = ['nama', 'nik', 'batch'];
   const muat = async () => {
-    const t = $('raport-tanggal').value;
+    const t = $('raport-batch').value.trim();
     f.forEach((k) => { $('trn-' + k).value = ''; $('trn-' + k).disabled = true; });
-    $('trn-status').textContent = t ? 'Memuat...' : 'Pilih tanggal dulu.';
+    $('trn-status').textContent = t ? 'Memuat...' : 'Pilih batch dulu.';
     if (!t) return;
     const { data, error } = await window.db.from('rapor_penilaian').select('*');
-    if ($('raport-tanggal').value !== t) return;
+    if ($('raport-batch').value.trim() !== t) return;
     if (error) { $('trn-status').textContent = 'Gagal memuat: ' + error.message; return; }
-    const isi = data.find((r) => r.nik === '_TRAINER' && r.tanggal === t)?.data || {};
+    const isi = data.find((r) => r.nik === '_TRAINER|' + t)?.data || {};
     f.forEach((k) => { $('trn-' + k).value = isi[k] || ''; $('trn-' + k).disabled = false; });
     $('trn-status').textContent = '';
   };
-  $('raport-tanggal').addEventListener('change', muat);
+  $('raport-batch').addEventListener('input', muat);
   f.forEach((k) => $('trn-' + k).addEventListener('change', async () => {
     const data = Object.fromEntries(f.map((x) => [x, $('trn-' + x).value.trim()]));
-    const { error } = await window.db.from('rapor_penilaian').upsert({ nik: '_TRAINER', tanggal: $('raport-tanggal').value, data });
+    const { error } = await window.db.from('rapor_penilaian').upsert({ nik: '_TRAINER|' + $('raport-batch').value.trim(), tanggal: TGL_TETAP, data });
     $('trn-status').textContent = error ? 'Gagal menyimpan: ' + error.message : 'Tersimpan';
   }));
+});
+// Saran batch saat diketik
+document.addEventListener('DOMContentLoaded', () => {
+  ['filter-batch', 'raport-batch'].forEach((id) => {
+    const input = document.getElementById(id);
+    const box = document.createElement('div');
+    box.className = 'rv-saran';
+    box.hidden = true;
+    input.after(box);
+    const cari = () => {
+      const q = input.value.trim();
+      const jumlah = new Map();
+      new Set(semuaHasil.map(nikDari)).forEach((nik) => {
+        const b = batchDari(nik);
+        if (b && b.includes(q)) jumlah.set(b, (jumlah.get(b) || 0) + 1);
+      });
+      box.textContent = '';
+      const info = document.createElement('p');
+      info.textContent = jumlah.size ? `${jumlah.size} batch cocok` : 'Batch tidak ditemukan';
+      box.append(info);
+      [...jumlah].sort((a, b) => a[0].localeCompare(b[0], 'id', { numeric: true })).forEach(([batch, n]) => {
+        const tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.textContent = `Batch ${batch} (${n} peserta)`;
+        tombol.onclick = () => {
+          input.value = batch;
+          input.dispatchEvent(new Event('input'));
+          input.dispatchEvent(new Event('change'));
+          box.hidden = true;
+        };
+        box.append(tombol);
+      });
+      box.hidden = false;
+    };
+    input.addEventListener('focus', cari);
+    input.addEventListener('input', (e) => { if (e.isTrusted) cari(); });
+    document.addEventListener('click', (e) => { if (!input.parentElement.contains(e.target)) box.hidden = true; });
+  });
+});
+
+window.addEventListener('message', (e) => {
+  const frame = document.getElementById('frame-unduh');
+  if (!frame || e.source !== frame.contentWindow || e.data !== 'rv-selesai') return;
+  showToast('Unduhan selesai.', 'success');
+  setTimeout(() => frame.remove(), 3000);
 });

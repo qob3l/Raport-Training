@@ -19,21 +19,12 @@ let jumlahPindahTab = 0;
 let logPindahTabList = [];
 let timerInterval = null;
 let sisaDetik = 0;
-let padPeserta = null;
 let sudahSubmit = false;
 
 // ============================================================
 // INISIALISASI
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-  if (typeof initSignaturePad === 'function') {
-    padPeserta = initSignaturePad('canvas-ttd-peserta');
-  }
-
-  document.getElementById('btn-clear-ttd-peserta').addEventListener('click', () => {
-    if (padPeserta) padPeserta.clear();
-  });
-
   document.getElementById('btn-retry-area').addEventListener('click', () => {
     muatMasterPilihan();
   });
@@ -41,18 +32,37 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-ganti-identitas').addEventListener('click', () => {
     document.getElementById('page-select').classList.add('hidden');
     document.getElementById('page-start').classList.remove('hidden');
-    document.getElementById('input-nama').focus();
-  });
-
-  window.addEventListener('resize', () => {
-    if (!document.getElementById('page-quiz').classList.contains('hidden') && padPeserta) {
-      padPeserta.resize(true);
-    }
+    document.getElementById('input-nik').focus();
   });
 
   setupNikInput();
   muatMasterPilihan();
 });
+
+// Nama dan batch diambil dari data karyawan berdasarkan NIK
+let karyawan = null;
+async function cariKaryawan(nik) {
+  const isi = (nama, batch) => {
+    document.getElementById('input-nama').value = nama;
+    document.getElementById('input-batch').value = batch;
+  };
+  karyawan = null;
+  isi('', '');
+  if (!NIK_REGEX.test(nik)) return;
+  const preview = document.getElementById('nik-preview');
+  preview.textContent = 'Mencari...';
+  const { data, error } = await window.db.rpc('cari_karyawan', { p_nik: nik });
+  if (document.getElementById('input-nik').value !== nik) return;
+  const baris = data && data[0];
+  if (error || !baris) {
+    preview.textContent = error ? 'Gagal mencari, ketik ulang NIK' : 'NIK belum terdaftar';
+    preview.className = 'font-mono font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
+    return;
+  }
+  karyawan = { nik, nama: baris.nama, batch: baris.batch || '' };
+  isi(karyawan.nama, karyawan.batch);
+  preview.textContent = 'Terdaftar';
+}
 
 function setupNikInput() {
   const inputNik = document.getElementById('input-nik');
@@ -74,7 +84,10 @@ function setupNikInput() {
     }
   };
 
-  inputNik.addEventListener('input', updatePreview);
+  inputNik.addEventListener('input', () => {
+    updatePreview();
+    cariKaryawan(inputNik.value);
+  });
   updatePreview();
 }
 
@@ -84,14 +97,7 @@ function setupNikInput() {
 document.getElementById('form-start').addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const nama = document.getElementById('input-nama').value.trim();
   const nik = document.getElementById('input-nik').value.replace(/\D/g, '').trim();
-
-  if (!nama) {
-    showToast('Nama lengkap wajib diisi.', 'warning');
-    document.getElementById('input-nama').focus();
-    return;
-  }
 
   if (!nik) {
     showToast('NIK wajib diisi.', 'warning');
@@ -111,8 +117,15 @@ document.getElementById('form-start').addEventListener('submit', async (e) => {
     return;
   }
 
+  if (!karyawan || karyawan.nik !== nik) {
+    showToast('NIK belum terdaftar. Hubungi trainer.', 'warning');
+    cariKaryawan(nik);
+    return;
+  }
+  const { nama, batch } = karyawan;
+
   dataPeserta = { nama, nik };
-  document.getElementById('select-peserta-info').textContent = `${nama} • NIK: ${nik}`;
+  document.getElementById('select-peserta-info').textContent = `${nama} • NIK: ${nik}${batch ? ` • Batch ${batch}` : ''}`;
   document.getElementById('page-start').classList.add('hidden');
   document.getElementById('page-select').classList.remove('hidden');
 
@@ -606,11 +619,6 @@ async function kumpulkanJawaban(otomatis = false) {
     return;
   }
 
-  if (!otomatis && padPeserta && padPeserta.isEmpty()) {
-    showToast('Mohon isi tanda tangan peserta terlebih dahulu.', 'warning');
-    document.getElementById('canvas-ttd-peserta').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
 
   const btn = document.getElementById('btn-kumpul');
   btn.disabled = true;
@@ -618,7 +626,6 @@ async function kumpulkanJawaban(otomatis = false) {
   sudahSubmit = true;
   hentikanTimer();
 
-  const ttdData = padPeserta && !padPeserta.isEmpty() ? padPeserta.toDataURL() : null;
 
   try {
     const { data: hasil, error } = await window.db.rpc('submit_ujian', {
@@ -628,7 +635,7 @@ async function kumpulkanJawaban(otomatis = false) {
       p_jawaban: jawabanObj,
       p_jumlah_pindah_tab: jumlahPindahTab,
       p_log_pindah_tab: logPindahTabList.join('\n'),
-      p_ttd_peserta: ttdData
+      p_ttd_peserta: null
     });
 
     if (error) {

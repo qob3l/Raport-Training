@@ -153,8 +153,8 @@
             <select id="filter-area" class="jai-select">
               <option value="">Semua Area Kerja</option>
             </select>
-            <input type="date" id="filter-tanggal" class="jai-input" aria-label="Tanggal tes" />
-            <button type="button" id="btn-semua-tgl" class="jai-btn jai-btn-outline">Reset tanggal</button>
+            <div class="rv-area"><input type="text" id="filter-batch" class="jai-input" placeholder="Cari batch..." autocomplete="off" inputmode="numeric" /></div>
+            <button type="button" id="btn-semua-tgl" class="jai-btn jai-btn-outline">Reset batch</button>
           </div>
 
           <div class="jai-table-wrap">
@@ -163,7 +163,7 @@
                 <tr>
                   <th>Peserta</th>
                   <th>Area / Jobdesk / Test</th>
-                  <th>Tanggal</th>
+                  <th>Batch</th>
                   <th>Nilai</th>
                   <th>Aksi</th>
                 </tr>
@@ -186,9 +186,9 @@
                     <input type="hidden" id="raport-select-nik" />
                   </div>
                   <select id="raport-filter-area" class="jai-select" aria-label="Area kerja"><option value="">Semua Area</option></select>
-                  <input type="date" id="raport-tanggal" class="jai-input" aria-label="Tanggal tes" />
+                  <div class="rv-area"><input type="text" id="raport-batch" class="jai-input" placeholder="Cari batch..." autocomplete="off" inputmode="numeric" /></div>
                   <button type="button" data-unduh="zip" class="jai-btn jai-btn-outline">Unduh ZIP</button>
-                  <button type="button" data-unduh="csv" class="jai-btn jai-btn-outline">Unduh CSV</button>
+                  <button type="button" data-unduh="csv" class="jai-btn jai-btn-outline">Unduh Excel</button>
                   <button type="button" id="btn-isi-sa" class="jai-btn jai-btn-mod">Isi Penilaian Rapor</button>
                 </div>
 
@@ -227,7 +227,7 @@
                     <th>Peserta</th>
                     <th>Area / Jobdesk</th>
                     <th>Nama Test</th>
-                    <th>Tanggal</th>
+                    <th>Batch</th>
                     <th class="is-num">Nilai</th>
                     <th>Kategori</th>
                   </tr>
@@ -246,7 +246,7 @@
           </div>
           <div class="no-print rv-ttd">
             <h3>Data trainer (check sheet)</h3>
-            <p id="trn-status">Pilih tanggal dulu.</p>
+            <p id="trn-status">Pilih batch dulu.</p>
             <div class="rv-kartu-grid">
               <label class="rv-kartu">Nama trainer<input type="text" id="trn-nama" class="jai-input" disabled /></label>
               <label class="rv-kartu">NIK trainer<input type="text" id="trn-nik" class="jai-input" disabled /></label>
@@ -255,7 +255,7 @@
           </div>
           <div class="no-print rv-ttd">
             <h3>Tanda tangan rapor</h3>
-            <p id="ttd-status">Pilih tanggal dulu.</p>
+            <p id="ttd-status">Pilih batch dulu.</p>
             <div class="rv-kartu-grid">
               <div class="rv-kartu">
                 <strong>Approved</strong>

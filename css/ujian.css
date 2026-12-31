@@ -1,0 +1,595 @@
+/* ============================================================
+   PORTAL UJIAN (index.html) — INDUSTRIAL EDITORIAL
+   Selaras dengan tampilan Dashboard Trainer (css/style.css)
+   ============================================================ */
+
+   :root {
+    --ujian-bg: #F5F1E8;
+    --ujian-surface: #FCFBF7;
+    --ujian-surface-alt: #F1ECE1;
+    --ujian-ink: var(--ink-primary, #1C1B18);
+    --ujian-muted: var(--ink-secondary, #5C574E);
+    --ujian-border: var(--border, #DDD5C7);
+    --ujian-accent: #B8292F;
+    --ujian-accent-soft: #F9ECEC;
+    --ujian-pass: #16794C;
+    --ujian-pass-soft: #E6F4EC;
+    --ujian-radius: 10px;
+  }
+  
+  .hidden {
+    display: none !important;
+  }
+  
+  /* ---------- Banner Peringatan Pindah Tab ---------- */
+  .jai-tab-warning {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--ujian-accent-soft);
+    color: var(--ujian-accent);
+    border-bottom: 1px solid #E5B8BA;
+    padding: 10px 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  /* ---------- Halaman 1: Identitas Peserta ---------- */
+  .jai-start-wrap {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0 40px;
+  }
+  
+  .jai-start-panel {
+    width: 100%;
+    max-width: 440px;
+    background: var(--ujian-surface);
+    border: 1px solid var(--ujian-border);
+    border-top: 3px solid var(--ujian-accent);
+    border-radius: var(--ujian-radius);
+    padding: 28px;
+  }
+  
+  /* ---------- Halaman 2: Pilih Area, Jobdesk & Tes ---------- */
+  .jai-surface {
+    width: 100%;
+    max-width: 960px;
+    margin: 20px auto 40px;
+    background: var(--ujian-surface);
+    border: 1px solid var(--ujian-border);
+    border-top: 3px solid var(--ujian-accent);
+    border-radius: var(--ujian-radius);
+    padding: 24px;
+  }
+  
+  .jai-active-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--ujian-border);
+  }
+  
+  .jai-active-meta .jai-eyebrow {
+    margin: 0 0 2px;
+  }
+  
+  .jai-active-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ujian-ink);
+  }
+  
+  .jai-select-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  
+  .jai-select-field {
+    min-width: 0;
+  }
+  
+  .jai-select-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  
+  .jai-text-action {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ujian-accent);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  
+  .jai-tes-meta {
+    background: var(--ujian-surface-alt);
+    border: 1px solid var(--ujian-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--ujian-ink);
+  }
+  
+  /* ---------- Halaman 3: Pengerjaan Soal ---------- */
+  #page-quiz.jai-surface-bare {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 8px 0 48px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  
+  /* Bar status terang (senada panel Trainer, sejajar dengan grid soal) */
+  .jai-quiz-bar {
+    position: sticky;
+    top: 10px;
+    z-index: 30;
+    background: rgba(252, 251, 247, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--ujian-border);
+    border-top: 3px solid var(--ujian-accent);
+    border-radius: var(--ujian-radius);
+    padding: 14px 20px;
+    margin-bottom: 20px;
+  }
+  
+  .jai-quiz-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .jai-quiz-who {
+    min-width: 0;
+  }
+  
+  .jai-quiz-who-name {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ujian-ink);
+    line-height: 1.3;
+  }
+  
+  .jai-quiz-who-tes {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ujian-muted);
+  }
+  
+  .jai-quiz-chips {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  
+  #violation-badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--ujian-border);
+    background: var(--ujian-surface-alt);
+    color: var(--ujian-muted);
+    white-space: nowrap;
+  }
+  
+  #quiz-timer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 84px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--ujian-border);
+    background: #FFFFFF;
+    color: var(--ujian-ink);
+    white-space: nowrap;
+  }
+  
+  .jai-quiz-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ujian-border);
+  }
+  
+  .jai-progress-track {
+    flex: 1;
+    height: 6px;
+    background: #E6DFD1;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  
+  .jai-progress-fill {
+    height: 100%;
+    background: var(--ujian-accent);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  
+  .jai-progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ujian-muted);
+    white-space: nowrap;
+  }
+  
+  /* Grid 2 kolom desktop sejajar penuh dengan bar status */
+  .jai-quiz-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 20px;
+    align-items: start;
+  }
+  
+  .jai-quiz-main {
+    min-width: 0;
+    position: relative;
+  }
+  
+  /* Reset pseudo-element liar yang bikin garis vertikal menembus teks */
+  .jai-quiz-main::before,
+  .jai-quiz-main::after,
+  #container-soal::before,
+  #container-soal::after,
+  #container-soal [id^="card-soal-"]::before,
+  #container-soal [id^="card-soal-"]::after {
+    content: none !important;
+    display: none !important;
+    border: 0 !important;
+  }
+  
+  #container-soal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+  }
+  
+  /* Setiap soal dibungkus kartu kertas ivory rapi seperti Trainer */
+  #container-soal [id^="card-soal-"] {
+    position: relative;
+    box-sizing: border-box;
+    background: var(--ujian-surface);
+    border: 1px solid var(--ujian-border);
+    border-left-width: 1px !important;
+    border-radius: var(--ujian-radius);
+    padding: 20px 22px;
+    margin: 0;
+    scroll-margin-top: 152px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  #container-soal [id^="card-soal-"].is-current {
+    border-color: var(--ujian-accent);
+    box-shadow: 0 0 0 1px rgba(184, 41, 47, 0.14);
+  }
+  
+  #container-soal [id^="card-soal-"] > * {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    max-width: 100% !important;
+    word-wrap: break-word;
+  }
+  
+  #container-soal [id^="card-soal-"] label {
+    border-radius: 8px;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+  
+  /* Panel Navigasi Nomor Soal (Desktop) */
+  .jai-qnav-panel {
+    position: sticky;
+    top: 152px;
+    background: var(--ujian-surface);
+    border: 1px solid var(--ujian-border);
+    border-radius: var(--ujian-radius);
+    padding: 16px;
+  }
+  
+  .jai-qnav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--ujian-border);
+  }
+  
+  .jai-qnav-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ujian-muted);
+  }
+  
+  .jai-qnav-fraction {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ujian-ink);
+  }
+  
+  .jai-qnav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  
+  .jai-qnav-btn {
+    height: 38px;
+    border-radius: 6px;
+    border: 1px solid var(--ujian-border);
+    background: #FFFFFF;
+    color: var(--ujian-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+  }
+  
+  .jai-qnav-btn:hover {
+    border-color: var(--ujian-ink);
+  }
+  
+  .jai-qnav-btn.is-answered {
+    background: var(--ujian-pass-soft);
+    border-color: var(--ujian-pass);
+    color: #125C3A;
+  }
+  
+  .jai-qnav-btn.is-active {
+    background: var(--ujian-accent);
+    border-color: var(--ujian-accent);
+    color: #FFFFFF;
+  }
+  
+  .jai-qnav-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ujian-border);
+    font-size: 11px;
+    color: var(--ujian-muted);
+  }
+  
+  .jai-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .jai-legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--ujian-border);
+    background: #FFFFFF;
+    display: inline-block;
+  }
+  
+  .jai-legend-swatch.is-answered {
+    background: var(--ujian-pass-soft);
+    border-color: var(--ujian-pass);
+  }
+  
+  .jai-legend-swatch.is-active {
+    background: var(--ujian-accent);
+    border-color: var(--ujian-accent);
+  }
+  
+  /* ---------- Catatan Log Pindah Tab ---------- */
+  .jai-log-box {
+    margin-top: 20px;
+    background: var(--ujian-surface);
+    border: 1px solid var(--ujian-border);
+    border-left: 3px solid var(--ujian-accent);
+    border-radius: var(--ujian-radius);
+    padding: 14px 16px;
+  }
+  
+  .jai-log-title {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ujian-accent);
+  }
+  
+  .jai-log-list {
+    margin: 0;
+    padding-left: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ujian-muted);
+  }
+  
+  /* ---------- Halaman 4: Hasil Ujian ---------- */
+  .jai-result-wrap {
+    max-width: 560px;
+    margin: 28px auto 48px;
+    background: var(--ujian-surface);
+    border: 1px solid var(--ujian-border);
+    border-top: 3px solid var(--ujian-accent);
+    border-radius: var(--ujian-radius);
+    padding: 28px;
+    text-align: center;
+  }
+  
+  .jai-score-sheet {
+    margin: 20px 0 18px;
+    padding: 20px;
+    background: var(--ujian-surface-alt);
+    border: 1px solid var(--ujian-border);
+    border-radius: 8px;
+  }
+  
+  .jai-score-big {
+    margin: 6px 0 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ujian-ink);
+  }
+  
+  .jai-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  
+  /* ---------- Bottom Bar & Drawer (Layar Kecil) ---------- */
+  .jai-mobile-bar {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--ujian-surface);
+    border-top: 1px solid var(--ujian-border);
+  }
+  
+  .jai-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(28, 27, 24, 0.42);
+  }
+  
+  .jai-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    background: var(--ujian-surface);
+    border-top: 1px solid var(--ujian-border);
+    border-radius: 14px 14px 0 0;
+  }
+  
+  .jai-drawer-scroll {
+    overflow-y: auto;
+    padding: 4px 0 8px;
+  }
+  
+  .jai-icon-close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--ujian-border);
+    background: #FFFFFF;
+    color: var(--ujian-ink);
+    cursor: pointer;
+  }
+  
+  /* ---------- Responsif Mobile & Tablet ---------- */
+  @media (max-width: 900px) {
+    .jai-quiz-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  
+    .jai-qnav-panel {
+      display: none;
+    }
+  
+    body.jai-quiz-active .jai-mobile-bar {
+      display: grid;
+    }
+  
+    body.jai-quiz-active .jai-main {
+      padding-bottom: 88px;
+    }
+  
+    #container-soal [id^="card-soal-"] {
+      padding: 16px;
+      scroll-margin-top: 170px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .jai-select-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  
+    .jai-start-panel,
+    .jai-surface,
+    .jai-result-wrap {
+      padding: 20px;
+    }
+  
+    .jai-quiz-bar {
+      top: 6px;
+      padding: 12px 14px;
+    }
+  
+    #quiz-timer {
+      font-size: 16px;
+      min-width: 74px;
+      padding: 4px 10px;
+    }
+  }

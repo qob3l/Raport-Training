@@ -71,7 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = data();
     sheet.querySelectorAll('input[data-k]').forEach((i) => { i.value = d[i.dataset.k] || ''; });
     $('cs-tnama').value = $('meta-nama').value; $('cs-tnik').value = nik;
-    const t = semua['_T|' + (window.rv?.tglDari(nik) || '')] || {};
+    const batch = window.rv?.batchDari(nik) || String(d.tbatch || '').trim();
+    const t = (batch && semua['_T|' + batch]) || {};
+    $('meta-batch').value = $('cs-tbatch').value = batch;
     ['nama', 'nik', 'batch'].forEach((f) => { $('cs-p' + f).value = t[f] || ''; });
     isiPanel();
     sheet.querySelectorAll('.pilih').forEach((c) => c.classList.toggle('on', d[c.dataset.k] === c.dataset.v));
@@ -151,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (db) db.from('rapor_penilaian').select('*').then(({ data: rows }) => {
     (rows || []).forEach((r) => {
       if (r.nik.startsWith('NEOP|')) semua[r.nik.slice(5)] = r.data;
-      if (r.nik === '_TRAINER') semua['_T|' + r.tanggal] = r.data;
+      if (r.nik.startsWith('_TRAINER|')) semua['_T|' + r.nik.slice(9)] = r.data;
     });
     window.csSiap = true;
     if (nik) tampil();
